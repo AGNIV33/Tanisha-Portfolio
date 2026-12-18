@@ -7,8 +7,8 @@ import { player, useMusic } from '../system/music'
 import { parseFrontmatter } from '../system/markdown'
 
 const RINGS = [
-  ['Design', 92, '#ff375f', Palette],
-  ['Code', 85, '#30d158', Code2],
+  ['Focus', 92, '#ff375f', Palette],
+  ['Teamwork', 85, '#30d158', Code2],
   ['Ideas', 98, '#0a84ff', Lightbulb],
   ['Coffee', 75, '#ffd60a', Sparkles],
 ]
@@ -82,7 +82,7 @@ function Body({ id, open }) {
   switch (id) {
     case 'rings': return <>
       <div className="dw-ring-row">{RINGS.map(([l, p, c, I]) => <Ring key={l} label={l} pct={p} color={c} Icon={I} />)}</div>
-      <span className="dw-big">{RINGS[0][1]}%</span><small>Design energy today</small>
+      <span className="dw-big">{RINGS[0][1]}%</span><small>Business energy today</small>
     </>
     case 'cal': return <>
       <b className="dw-mo">{d.toLocaleDateString(undefined, { month: 'long' }).toUpperCase()}</b>

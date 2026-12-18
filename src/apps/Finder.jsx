@@ -9,7 +9,7 @@ import { sounds } from '../system/sounds'
 const SECRETS = [
   { name: 'diary.txt', text: "Dear diary,\nToday someone found my hidden folder. They're clearly detail-oriented.\nThey should probably hire me. Or at least say hi in the guestbook. 💌" },
   { name: 'konami.txt', text: 'Psst… on the desktop, press: ↑ ↑ ↓ ↓ ← → ← → B A' },
-  { name: 'future_plans.md', text: '1. Build things people love\n2. Learn something new every week\n3. Adopt a dog named Pixel\n4. World domination (design-wise)' },
+  { name: 'future_plans.md', text: '1. Build things people love\n2. Learn something new every week\n3. Adopt a dog named Pixel\n4. Run a business one day (placeholder)' },
   { name: 'dont_open.exe', exe: true },
 ]
 

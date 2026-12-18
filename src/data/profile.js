@@ -8,8 +8,8 @@ export const profile = {
   name: 'Tanisha Somani',
   firstName: 'Tanisha',
   pronouns: 'she/her',
-  role: 'Creative Technologist & Designer', // PLACEHOLDER
-  tagline: 'I design and build delightful digital experiences.', // PLACEHOLDER
+  role: 'BBA Graduate', // Bachelor of Business Administration (field of specialisation to be confirmed)
+  tagline: 'A BBA graduate who loves turning business ideas into clear plans and real results.', // PLACEHOLDER
   location: 'India', // PLACEHOLDER (also used for weather fallback)
   coords: { lat: 19.076, lon: 72.8777 }, // PLACEHOLDER: weather fallback location (Mumbai)
   email: 'tanisha@example.com', // PLACEHOLDER
@@ -17,11 +17,11 @@ export const profile = {
   avatar: '/tanisha.webp', // Tanisha's photo (public/tanisha.webp)
   avatarSm: '/tanisha-sm.webp', // small face crop for tiny circles
   resumePdf: '', // put resume PDF in /public (e.g. '/Tanisha_Somani_Resume.pdf')
-  openTo: 'Internships, full-time roles and freelance projects', // PLACEHOLDER
+  openTo: 'Graduate trainee roles, internships and entry-level business roles', // PLACEHOLDER
 
   about: [
-    "Hi, I'm Tanisha! This is my little corner of the internet, built to feel like a computer you can explore.", // PLACEHOLDER
-    'I love turning ideas into clean, thoughtful products, and I care a lot about the details that make people smile.', // PLACEHOLDER
+    "Hi, I'm Tanisha! I'm a BBA graduate, and this is my little corner of the internet, built to feel like a computer you can explore.", // PLACEHOLDER
+    'I enjoy marketing, management and understanding how businesses really work, and I care about getting the details right and working well with people.', // PLACEHOLDER
     'Click around: every app on this desktop tells you something about me.',
   ],
 
@@ -32,42 +32,42 @@ export const profile = {
   ],
 
   skills: {
-    // PLACEHOLDER
-    Design: ['Figma', 'UI/UX', 'Prototyping', 'Branding'],
-    Development: ['JavaScript', 'React', 'HTML & CSS', 'Python'],
-    Tools: ['Git', 'Notion', 'Canva', 'Photoshop'],
+    // PLACEHOLDER: replace with the real skills from the resume
+    Business: ['Marketing', 'Management', 'Finance basics', 'Operations'],
+    Analytics: ['MS Excel', 'Data analysis', 'Market research', 'Presentations'],
+    Tools: ['MS Office', 'Canva', 'Notion', 'Google Workspace'],
     Soft: ['Communication', 'Leadership', 'Problem solving', 'Teamwork'],
   },
 
   education: [
     // PLACEHOLDER
     {
-      title: 'Bachelor of Technology',
+      title: 'Bachelor of Business Administration (BBA)',
       org: 'Your University',
-      period: '2021 – 2025',
-      detail: 'CGPA: 9.0 / 10. Clubs, honours and coursework go here.',
+      period: '2021 – 2024',
+      detail: 'Specialisation, CGPA, clubs, honours and key subjects go here.',
     },
     {
       title: 'Higher Secondary (Class XII)',
       org: 'Your School',
       period: '2019 – 2021',
-      detail: 'Science stream. Percentage and highlights go here.',
+      detail: 'Stream, percentage and highlights go here.',
     },
   ],
 
   experience: [
     // PLACEHOLDER
     {
-      title: 'Design Intern',
+      title: 'Business Intern',
       org: 'Company Name',
       period: 'Jun 2024 – Aug 2024',
-      detail: 'Describe what you built, the impact, and the tools you used.',
+      detail: 'Describe what you worked on, the impact, and the skills you used.',
     },
     {
-      title: 'Frontend Developer (Freelance)',
-      org: 'Self-employed',
-      period: '2023 – Present',
-      detail: 'Websites and landing pages for small businesses and friends.',
+      title: 'Marketing & Events Volunteer',
+      org: 'College Club',
+      period: '2022 – 2024',
+      detail: 'Organised events, handled outreach and coordinated the team.',
     },
   ],
 
@@ -75,27 +75,27 @@ export const profile = {
     // PLACEHOLDER: each project shows in Finder, the Store and the AI assistant
     {
       id: 'project-one',
-      name: 'Project One',
-      category: 'Web App',
+      name: 'Marketing Plan Case Study',
+      category: 'Marketing',
       year: '2024',
-      summary: 'A short one-line description of what this project does.',
-      description: 'A longer description: the problem, your approach, and the result.',
-      tech: ['React', 'Firebase'],
-      url: 'https://example.com',
-      repo: 'https://github.com/',
+      summary: 'A full marketing plan for a small brand: audience, positioning and campaign ideas.',
+      description: 'The problem, the research behind it, your recommendations and the result.',
+      tech: ['Market research', 'Branding', 'Canva'],
+      url: '',
+      repo: '',
       color: ['#7f7fd5', '#86a8e7'],
       size: '24 MB',
       rating: 4.9,
     },
     {
       id: 'project-two',
-      name: 'Project Two',
-      category: 'Design',
+      name: 'Financial Analysis Report',
+      category: 'Finance',
       year: '2024',
-      summary: 'A UI case study with research, wireframes and a polished prototype.',
-      description: 'Explain the users you designed for and what you learned.',
-      tech: ['Figma', 'User Research'],
-      url: 'https://example.com',
+      summary: 'A look at a company’s numbers: ratios, trends and what they mean.',
+      description: 'The company studied, the method, key findings and your recommendation.',
+      tech: ['MS Excel', 'Ratio analysis'],
+      url: '',
       repo: '',
       color: ['#f7797d', '#fbd786'],
       size: '12 MB',
@@ -103,14 +103,14 @@ export const profile = {
     },
     {
       id: 'project-three',
-      name: 'Project Three',
-      category: 'Machine Learning',
+      name: 'Startup Business Plan',
+      category: 'Entrepreneurship',
       year: '2023',
-      summary: 'A model that predicts something useful from real data.',
-      description: 'Dataset, approach, accuracy and what you would improve next.',
-      tech: ['Python', 'scikit-learn'],
+      summary: 'A group project that took a business idea from pitch to launch plan.',
+      description: 'The idea, the target market, the budget and what you would do next.',
+      tech: ['Business planning', 'Presentation', 'Teamwork'],
       url: '',
-      repo: 'https://github.com/',
+      repo: '',
       color: ['#11998e', '#38ef7d'],
       size: '48 MB',
       rating: 4.7,
@@ -119,16 +119,16 @@ export const profile = {
 
   certificates: [
     // PLACEHOLDER: put images in /public/certificates and set `image`
-    { name: 'Google UX Design', issuer: 'Coursera', date: '2024', image: '', url: '', color: '#4285f4' },
-    { name: 'Meta Front-End Developer', issuer: 'Coursera', date: '2023', image: '', url: '', color: '#0866ff' },
-    { name: 'AWS Cloud Practitioner', issuer: 'Amazon', date: '2023', image: '', url: '', color: '#ff9900' },
-    { name: 'Hackathon Winner', issuer: 'Some Hackathon', date: '2023', image: '', url: '', color: '#e83e8c' },
+    { name: 'Digital Marketing Fundamentals', issuer: 'Google', date: '2024', image: '', url: '', color: '#4285f4' },
+    { name: 'Excel for Business', issuer: 'Coursera', date: '2023', image: '', url: '', color: '#0866ff' },
+    { name: 'Business Communication', issuer: 'LinkedIn Learning', date: '2023', image: '', url: '', color: '#0a66c2' },
+    { name: 'Best Presentation Award', issuer: 'College', date: '2023', image: '', url: '', color: '#e83e8c' },
   ],
 
   achievements: [
     // PLACEHOLDER
-    'Winner, College Hackathon 2023',
-    'Led a design club of 40+ members',
+    'Winner, college business case competition 2023',
+    'Led a student club team of 40+ members',
   ],
 
   // Calendar app: when Tanisha is usually free to chat (local time)
@@ -161,17 +161,17 @@ export const profile = {
   songs: [
     // Add MP3s to /public/music and set `src`. Songs without `src` play a built-in synth tune.
     { title: 'Sunset Drive', artist: 'TanishaOS Synth', src: '', mood: 0 },
-    { title: 'Late Night Code', artist: 'TanishaOS Synth', src: '', mood: 1 },
-    { title: 'Coffee & Pixels', artist: 'TanishaOS Synth', src: '', mood: 2 },
+    { title: 'Late Night Study', artist: 'TanishaOS Synth', src: '', mood: 1 },
+    { title: 'Coffee & Charts', artist: 'TanishaOS Synth', src: '', mood: 2 },
   ],
 
   failedProjects: [
     // Recycle Bin: funny "failed projects"
-    { name: 'todo-app-v14.zip', note: 'My 14th todo app. I still have 37 things to do.' },
-    { name: 'crypto-for-cats.fig', note: 'Cats did not want crypto. Cats wanted tuna.' },
+    { name: 'budget_v14.xlsx', note: 'My 14th monthly budget. Chai still wins every month.' },
+    { name: 'startup_idea_for_cats.pptx', note: 'Cats did not want a subscription. Cats wanted tuna.' },
     { name: 'perfect_sleep_schedule.xlsx', note: 'Lasted exactly one night.' },
-    { name: 'ai_that_writes_my_resume.py', note: 'It wrote "hire me pls" 4,000 times.' },
-    { name: 'final_FINAL_v3_real.psd', note: 'It was not final.' },
+    { name: 'five_year_plan_FINAL.docx', note: 'Revised in the first week.' },
+    { name: 'final_FINAL_v3_real.pptx', note: 'It was not final.' },
   ],
 }
 

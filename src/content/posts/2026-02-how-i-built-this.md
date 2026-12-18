@@ -1,25 +1,20 @@
 ---
-title: How I built this portfolio
+title: What my BBA taught me
 date: 2026-02-02
-tags: design, code
+tags: business, learning
 ---
-# How I built this portfolio
+# What my BBA taught me
 
-I wanted a portfolio people would actually *play* with, so I built a tiny desktop in the browser.
+A few things I carried out of business school, written as a placeholder until the real post arrives.
 
-## The stack
+## Three lessons
 
-1. **React + Vite** for a fast, small app
-2. Each app loads only when you open it, so the first load stays light
-3. Sounds are generated in code with the Web Audio API
-4. Wallpapers are pure CSS, so they cost almost nothing to download
+1. **Numbers tell a story.** A spreadsheet is only useful when you can explain what it means
+2. **Teams beat heroes.** Group projects taught me to listen first and delegate well
+3. **Clarity wins.** A clear one-page plan beats a messy twenty-page report
 
-## What I learned
+## What's next
 
-Small details matter: window shadows, the dock bounce, and a click sound that is *just* quiet enough.
-
-```js
-const delight = details.map(polish)
-```
+I'm looking for my first full-time role, where I can keep learning and take on real responsibility.
 
 *More posts coming soon (placeholder content).*

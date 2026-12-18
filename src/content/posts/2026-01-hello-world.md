@@ -9,10 +9,12 @@ Welcome to my little corner of the internet! This blog lives inside a **pretend 
 
 ## What you'll find here
 
-- Notes on design and code
+- Notes on business and marketing
 - Things I'm learning
-- The occasional rant about fonts
+- Lessons from projects and internships
 
 > Tip: every post is just a Markdown file in `src/content/posts`. Drop a new `.md` file there and it shows up here automatically.
 
 Thanks for stopping by. Leave a note in the [Guestbook](/?app=guestbook) before you go!
+
+*(placeholder content, to be replaced with Tanisha's own writing)*
