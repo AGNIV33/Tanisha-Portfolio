@@ -81,6 +81,7 @@ export default function Assistant({ win }) {
 
   return (
     <div className="assistant siri">
+      <div className="as-who">{p.avatarSm && <img src={p.avatarSm} alt="" />}<span>{p.firstName}'s AI<small>Ask me anything about her</small></span></div>
       <div className="as-msgs scroll">
         {msgs.map((m, i) => (
           <div key={i} className={'as-msg ' + m.role}>

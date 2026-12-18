@@ -16,6 +16,7 @@ export default function Recruiter({ onClose }) {
       </div>
       <article className="rec-page">
         <header>
+          {p.avatar && <img className="rec-photo" src={p.avatar} alt={p.name} />}
           <h1>{p.name}</h1>
           <p className="rec-role">{p.role}</p>
           <p className="rec-meta">

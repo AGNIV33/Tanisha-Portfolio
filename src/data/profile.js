@@ -14,7 +14,8 @@ export const profile = {
   coords: { lat: 19.076, lon: 72.8777 }, // PLACEHOLDER: weather fallback location (Mumbai)
   email: 'tanisha@example.com', // PLACEHOLDER
   phone: '', // optional
-  avatar: '', // put a photo in /public (e.g. '/tanisha.jpg') and set the path here
+  avatar: '/tanisha.webp', // Tanisha's photo (public/tanisha.webp)
+  avatarSm: '/tanisha-sm.webp', // small face crop for tiny circles
   resumePdf: '', // put resume PDF in /public (e.g. '/Tanisha_Somani_Resume.pdf')
   openTo: 'Internships, full-time roles and freelance projects', // PLACEHOLDER
 

@@ -88,7 +88,7 @@ export default function MailApp({ win }) {
           <div className="m-msg">
             <button className="n-back" onClick={() => setSel(null)}>‹ Back</button>
             <h2>{msg.subject}</h2>
-            <div className="m-from"><span className="m-av">{msg.from[0]}</span><div><b>{msg.from}</b><small>to you · {msg.time}</small></div></div>
+            <div className="m-from"><span className="m-av">{msg.from === p.name && p.avatarSm ? <img src={p.avatarSm} alt="" /> : msg.from[0]}</span><div><b>{msg.from}</b><small>to you · {msg.time}</small></div></div>
             <pre>{msg.body}</pre>
             <button className="btn" onClick={() => { setSel('compose'); setForm((f) => ({ ...f, subject: 'Re: ' + msg.subject })) }}><Reply size={14} /> Reply</button>
           </div>

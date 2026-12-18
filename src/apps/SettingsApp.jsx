@@ -80,7 +80,7 @@ export default function SettingsApp({ win, sys }) {
       <aside className="s-side">
         <label className="s-search"><Search size={13} /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" /></label>
         <button className="s-user" onClick={() => go('about')}>
-          <div className="s-avatar">{profile.firstName[0]}</div>
+          <div className="s-avatar">{profile.avatarSm ? <img src={profile.avatarSm} alt="" /> : profile.firstName[0]}</div>
           <div><b>{profile.name}</b><small>Portfolio Account</small></div>
         </button>
         <button className="s-user s-hire" onClick={() => sys.open('calendar')}>
