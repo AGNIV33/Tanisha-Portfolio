@@ -130,8 +130,14 @@ function reducer(s, a) {
       return { ...s, windows: s.windows.map((w) => (w.id === a.id ? { ...w, ...a.rect } : w)) }
     case 'setting':
       return { ...s, settings: { ...s.settings, ...a.patch } }
-    case 'ui':
-      return { ...s, ui: { ...s.ui, ...a.patch } }
+    case 'ui': {
+      // Only one top panel at a time (like macOS): opening one closes the others.
+      const patch = { ...a.patch }
+      if (patch.cc) Object.assign(patch, { widgets: false, menu: null })
+      if (patch.widgets) Object.assign(patch, { cc: false, menu: null })
+      if (patch.menu) Object.assign(patch, { cc: false, widgets: false })
+      return { ...s, ui: { ...s.ui, ...patch } }
+    }
     case 'toast':
       return { ...s, toasts: [...s.toasts.slice(-3), a.toast], history: [{ ...a.toast, at: Date.now() }, ...s.history].slice(0, 30) }
     case 'clearHistory':

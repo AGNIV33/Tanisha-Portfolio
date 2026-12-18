@@ -745,3 +745,7 @@ html:not(.custom-cursor) .sticky, html:not(.custom-cursor) .ds-top, html:not(.cu
 /* last greeting line is a sentence, so it is set smaller and held a little longer */
 .hello-svg.word.long { animation: wipe2 1.4s cubic-bezier(.3,.1,.4,1) forwards, fadeout .4s 2.45s forwards; }
 .hello-svg.word.long .hello-word { font-size: 92px; }
+
+/* a little more body so the panels read as solid frosted glass even where the GPU blur is weak */
+.control-center { background: rgba(38, 36, 46, .74) !important; }
+.widgets-panel .widget { background: rgba(36, 34, 44, .74); }
