@@ -741,3 +741,7 @@ html:not(.custom-cursor) .sticky, html:not(.custom-cursor) .ds-top, html:not(.cu
 .nc-item > .app-icon { flex: none; }
 .nc-item > div:not(.app-icon) { flex: 1; min-width: 0; }
 .nc-item { align-items: flex-start; }
+
+/* last greeting line is a sentence, so it is set smaller and held a little longer */
+.hello-svg.word.long { animation: wipe2 1.4s cubic-bezier(.3,.1,.4,1) forwards, fadeout .4s 2.45s forwards; }
+.hello-svg.word.long .hello-word { font-size: 92px; }

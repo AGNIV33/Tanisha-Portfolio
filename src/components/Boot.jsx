@@ -3,7 +3,7 @@ import { Power } from 'lucide-react'
 import { getAudioContext, sounds } from '../system/sounds'
 import Lock from './Lock'
 
-const GREETINGS = ['hello', 'bonjour', 'hola', 'ciao', 'hallo']
+const GREETINGS = ['hello', 'bonjour', 'Welcome to my portfolio']
 
 // One continuous hand-drawn stroke spelling "hello" (original path, drawn like handwriting)
 const HELLO_PATH =
@@ -57,7 +57,7 @@ export default function Boot({ quick, startOff, visitors, onDone }) {
       setStage('login')
       return
     }
-    const t = setTimeout(() => setWord((w) => w + 1), word === 0 ? 3900 : 2300)
+    const t = setTimeout(() => setWord((w) => w + 1), word === 0 ? 3900 : word === GREETINGS.length - 1 ? 2900 : 2300)
     return () => clearTimeout(t)
   }, [stage, word])
 
@@ -113,7 +113,7 @@ export default function Boot({ quick, startOff, visitors, onDone }) {
             <path d={HELLO_PATH} pathLength="1" className="hello-path" filter="url(#hglow)" />
           </svg>
         ) : (
-          <svg key={word} viewBox="130 40 540 220" className="hello-svg word">
+          <svg key={word} viewBox={word === GREETINGS.length - 1 ? '0 80 800 160' : '130 40 540 220'} className={'hello-svg word' + (word === GREETINGS.length - 1 ? ' long' : '')}>
             <defs>
               <linearGradient id="hg2" x1="0" x2="1">
                 <stop offset="0" stopColor="#5ac8fa" />
