@@ -144,7 +144,6 @@ export default function SettingsApp({ win, sys }) {
         {tab === 'wallpaper' && (
           <>
             <div className="s-group"><Row label="Dynamic photos" sub="Photo wallpapers slowly shift from morning to night with the clock"><Toggle on={s.dynamicWp} onChange={(v) => set({ dynamicWp: v })} /></Row></div>
-            <p className="s-muted">“Live” changes with the time of day (right now it's <b>{livePhase()}</b>).</p>
             <div className="wp-grid">
               {WALLPAPERS.map((w) => (
                 <button key={w.id} className={'wp-thumb' + (s.wallpaper === w.id ? ' on' : '')} onClick={() => set({ wallpaper: w.id })}>

@@ -566,7 +566,7 @@ input, textarea, .md, pre, p { user-select: text; }
 /* ───────── Notification Center ───────── */
 .notif-center { display: flex; flex-direction: column; gap: 8px; }
 .nc-item { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 12px; background: var(--hover); }
-.nc-item > div { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.nc-item > div:not(.app-icon) { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .nc-item small { color: var(--muted); font-size: 11px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .nc-item em { font-style: normal; font-size: 10px; color: var(--muted); align-self: flex-start; }
 
@@ -729,3 +729,15 @@ html:not(.custom-cursor) .sticky, html:not(.custom-cursor) .ds-top, html:not(.cu
 
 /* desktop icon size (Settings → Desktop & Dock → Icon size) */
 .desk-icons .desk-icon { width: calc(var(--is, 54px) + 38px); font-size: clamp(11px, calc(var(--is, 54px) * 0.22), 15px); }
+
+/* ───────── Real frosted glass for Control Center + Notification Center ───────── */
+.control-center { padding: 12px; box-sizing: border-box; border-radius: 26px; background: rgba(46, 44, 54, .5) !important; backdrop-filter: blur(60px) saturate(210%); -webkit-backdrop-filter: blur(60px) saturate(210%); border: .5px solid rgba(255,255,255,.26); box-shadow: 0 18px 50px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.25); }
+.control-center .cc-pill, .control-center .cc-tile, .control-center .cc-round { background: rgba(255,255,255,.17); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: inset 0 0 0 .5px rgba(255,255,255,.22), inset 0 1px 0 rgba(255,255,255,.14); }
+.control-center .cc-pill.on, .control-center .cc-round.on { background: rgba(255,255,255,.3); }
+.widgets-panel .widget { background: rgba(40, 38, 48, .52); backdrop-filter: blur(50px) saturate(200%); -webkit-backdrop-filter: blur(50px) saturate(200%); border: .5px solid rgba(255,255,255,.2); box-shadow: 0 10px 34px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.18); color: #fff; }
+.widgets-panel .widget .w-muted, .widgets-panel .widget small, .widgets-panel .widget em { color: rgba(255,255,255,.65); }
+.widgets-panel .nc-item { background: rgba(255,255,255,.12); }
+/* notification rows: small square app icon, text takes the rest (the icon used to be stretched by the text rule) */
+.nc-item > .app-icon { flex: none; }
+.nc-item > div:not(.app-icon) { flex: 1; min-width: 0; }
+.nc-item { align-items: flex-start; }

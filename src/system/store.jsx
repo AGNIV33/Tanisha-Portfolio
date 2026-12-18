@@ -4,7 +4,7 @@ import { setAudio, sounds } from './sounds'
 
 const SETTINGS_KEY = 'tos.settings'
 const defaultSettings = {
-  wallpaper: 'live', // 'live' or a wallpaper id
+  wallpaper: 'sierra-sunset', // a wallpaper id (the drawn night scene was retired)
   theme: 'auto', // auto | light | dark
   accent: '#007aff',
   brightness: 100,
@@ -45,7 +45,9 @@ const defaultSettings = {
 
 function loadSettings() {
   try {
-    return { ...defaultSettings, ...JSON.parse(localStorage.getItem(SETTINGS_KEY)) }
+    const saved = { ...defaultSettings, ...JSON.parse(localStorage.getItem(SETTINGS_KEY)) }
+    if (saved.wallpaper === 'live') saved.wallpaper = defaultSettings.wallpaper
+    return saved
   } catch {
     return defaultSettings
   }

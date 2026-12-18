@@ -98,7 +98,7 @@ function Wallpaper() {
   if (id === 'live') return <div className="wallpaper"><Live /></div>
   if (id.startsWith('custom:'))
     return <div className="wallpaper" style={{ backgroundImage: `url(${localStorage.getItem('tos.customWallpaper')})`, backgroundSize: 'cover', backgroundPosition: 'center' }} />
-  const wp = WALLPAPERS.find((w) => w.id === id) || WALLPAPERS[1]
+  const wp = WALLPAPERS.find((w) => w.id === id) || WALLPAPERS[0]
   if (wp.img)
     return (
       <div className="wallpaper" style={{ background: `#222 url(${wp.thumb}) center / cover` }}>

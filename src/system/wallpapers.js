@@ -1,6 +1,5 @@
 // Original, code-generated wallpapers (no image files, tiny and fast).
 export const WALLPAPERS = [
-  { id: 'live', name: 'Live (time of day)', css: null },
   // Photos: free to use (Wikimedia Commons, licences in the credits list below).
   { id: 'sierra-sunset', noTint: true, name: 'Mountain Sunset', img: '/wallpapers/sierra-sunset.webp', thumb: '/wallpapers/sierra-sunset-thumb.webp' },
   { id: 'golden-gate', name: 'Golden Gate', img: '/wallpapers/golden-gate.webp', thumb: '/wallpapers/golden-gate-thumb.webp', credit: 'Brocken Inaglory · CC BY-SA 3.0' },
