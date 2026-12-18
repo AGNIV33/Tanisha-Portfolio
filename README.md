@@ -70,3 +70,7 @@ The photo wallpapers in `public/wallpapers/` come from Wikimedia Commons and are
 - Himalaya (Chola Mountain Lake, Nepal): Vyacheslav Argenberg, CC BY 4.0
 
 They were cropped to 16:10 and converted to WebP.
+
+## Icon credits
+
+Finder, Safari, System Settings, Music, Photos, Terminal, Photo Booth, Paint, Activity Monitor and Bin use icons from the [WhiteSur icon theme](https://github.com/vinceliuice/WhiteSur-icon-theme) by vinceliuice (GPL-3.0, community-made macOS Big Sur-style artwork). The licence text and list are in `public/icons/whitesur/`. The other icons are drawn in this project. Apple's own icon files are not used.

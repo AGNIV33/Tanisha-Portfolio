@@ -218,7 +218,13 @@ const ICONS = {
 }
 
 // Icons supplied as images.
-const IMAGES = { store: '/icons/store.png' }
+const WS = '/icons/whitesur/' // WhiteSur icon theme (GPL-3.0), see public/icons/whitesur/README.txt
+const IMAGES = {
+  store: '/icons/store.png',
+  finder: WS + 'finder.svg', safari: WS + 'safari.svg', settings: WS + 'settings.svg', music: WS + 'music.svg', photos: WS + 'photos.svg',
+  terminal: WS + 'terminal.svg', camera: WS + 'camera.svg', paint: WS + 'paint.svg', activity: WS + 'activity.svg', trash: WS + 'trash.svg',
+}
+const SQUARE = new Set(Object.keys(IMAGES).filter((k) => k !== 'store')) // WhiteSur art carries its own shape and shadow
 
 const BARE = new Set(['trash', 'projects', 'certificates', 'guestbook', 'resume'])
 
@@ -228,8 +234,8 @@ export default function AppIcon({ id, size = 52 }) {
   const r = size * 0.225
   if (IMAGES[id])
     return (
-      <div className="app-icon bs img" style={{ width: size, height: size, borderRadius: r }}>
-        <img src={IMAGES[id]} alt="" width={size} height={size} draggable="false" style={{ display: 'block', width: '100%', height: '100%', borderRadius: r }} />
+      <div className={'app-icon bs img' + (SQUARE.has(id) ? ' bare' : '')} style={{ width: size, height: size, borderRadius: SQUARE.has(id) ? 0 : r }}>
+        <img src={IMAGES[id]} alt="" width={size} height={size} draggable="false" style={{ display: 'block', width: '100%', height: '100%', borderRadius: SQUARE.has(id) ? 0 : r, transform: SQUARE.has(id) ? 'scale(1.1)' : undefined }} />
       </div>
     )
   const art = ICONS[id]

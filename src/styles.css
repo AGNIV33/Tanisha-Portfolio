@@ -714,3 +714,14 @@ html:not(.custom-cursor) button, html:not(.custom-cursor) [role='button'], html:
 html:not(.custom-cursor) .dock-item, html:not(.custom-cursor) .desk-icon, html:not(.custom-cursor) label,
 html:not(.custom-cursor) select, html:not(.custom-cursor) input[type=checkbox], html:not(.custom-cursor) input[type=range] { cursor: default !important; }
 html:not(.custom-cursor) .sticky, html:not(.custom-cursor) .ds-top, html:not(.custom-cursor) .dw { cursor: default !important; }
+
+/* ───────── Small layout fixes ───────── */
+/* Menu bar: a flat tint (no GPU backdrop blur) so Chrome can't draw a two-tone band across it at some zoom levels */
+.menubar.glass-bar { backdrop-filter: none; -webkit-backdrop-filter: none; background: color-mix(in srgb, var(--glass) 100%, transparent); }
+:root.dark .menubar.glass-bar, [data-theme='dark'] .menubar.glass-bar { background: rgba(30, 30, 34, .55); }
+/* four rings always fit on one row */
+.dw-ring { width: clamp(26px, 17cqw, 72px); height: clamp(26px, 17cqw, 72px); }
+.dw-ring-row { gap: clamp(3px, 2cqw, 8px); }
+/* room for the label under tall bare icons (Guestbook note) */
+.desk-icon { gap: 9px; }
+.desk-icon[data-id='guestbook'] span { margin-top: 12px; }

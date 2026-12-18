@@ -37,7 +37,7 @@ export default function About({ sys }) {
         {p.socials.map((s) => <a key={s.label} className="chip link" href={s.url} target="_blank" rel="noreferrer">{s.label} ↗</a>)}
       </div>
       <p className="about-open">✨ Open to: {p.openTo}</p>
-      <p className="about-legal">A macOS-inspired fan design. Not affiliated with or endorsed by Apple Inc.</p>
+      <p className="about-legal">A macOS-inspired fan design. Not affiliated with or endorsed by Apple Inc. Some icons: WhiteSur icon theme by vinceliuice (GPL-3.0).</p>
     </div>
   )
 }
