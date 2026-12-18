@@ -20,7 +20,7 @@ export default function TrashApp({ sys }) {
       </div>
       <div className="tr-grid scroll">
         {items.map((it) => (
-          <button key={it.name} className={'tr-item' + (sel?.name === it.name ? ' sel' : '')} onClick={() => setSel(it)} onDoubleClick={() => open(it)}>
+          <button key={it.name} className={'tr-item' + (sel?.name === it.name ? ' sel' : '')} onClick={() => { setSel(it); open(it) }}>
             {it.exe ? <AlertTriangle size={34} color="#ff9500" /> : <FileX size={34} strokeWidth={1.4} />}
             <span>{it.name}</span>
           </button>

@@ -81,7 +81,7 @@ export default function Desktop({ visitors }) {
       const id = ic.dataset.id
       return ui({ ctx: { x: e.clientX, y: e.clientY, items: [
         ['Open', () => open(id)],
-        ['Quick Look', () => ui({ quicklook: { title: APPS[id].title, kind: 'text', data: `${APPS[id].title}\n\nDouble-click to open it.` } })],
+        ['Quick Look', () => ui({ quicklook: { title: APPS[id].title, kind: 'text', data: `${APPS[id].title}\n\nClick it to open.` } })],
         ['Copy Link', () => navigator.clipboard?.writeText(`${location.origin}/?app=${id}`).then(() => toast('Link copied 🔗', `${location.origin}/?app=${id}`, { silent: true, app: 'safari' }))],
         ...(id === 'trash' ? [] : [['Remove from Desktop', () => layout.removeDesk(id)]]),
         ['Reset Icon Positions', () => savePos({})],
@@ -121,11 +121,10 @@ export default function Desktop({ visitors }) {
             className={'desk-icon' + (sel === id ? ' sel' : '')}
             style={pos[id] ? { position: 'fixed', left: pos[id].x, top: pos[id].y } : undefined}
             onPointerDown={(e) => dragIcon(e, id)}
-            onClick={() => !dragged.current && setSel(id)}
-            onDoubleClick={() => open(id)}
+            onClick={() => { if (!dragged.current) { setSel(id); open(id) } }}
             onKeyDown={(e) => {
               if (e.key === 'Enter') open(id)
-              if (e.key === ' ') { e.preventDefault(); ui({ quicklook: { title: APPS[id].title, kind: 'text', data: `${APPS[id].title}\n\nPress Enter or double-click to open it.` } }) }
+              if (e.key === ' ') { e.preventDefault(); ui({ quicklook: { title: APPS[id].title, kind: 'text', data: `${APPS[id].title}\n\nClick it to open.` } }) }
             }}
           >
             <AppIcon id={id} size={54} />
@@ -133,7 +132,7 @@ export default function Desktop({ visitors }) {
           </button>
         ))}
         {state.showHidden && (
-          <button className="desk-icon hidden-file" onDoubleClick={() => open('finder', { path: '.secrets' })}>
+          <button className="desk-icon hidden-file" onClick={() => open('finder', { path: '.secrets' })}>
             <AppIcon id="finder" size={54} />
             <span>.secrets</span>
           </button>

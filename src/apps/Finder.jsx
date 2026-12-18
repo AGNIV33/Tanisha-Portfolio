@@ -110,8 +110,7 @@ export default function Finder({ win, sys }) {
               <button
                 key={it.key}
                 className={'f-item' + (sel === it.key ? ' sel' : '')}
-                onClick={() => (path === 'Projects' ? setSel(it.key) : setSel(it.key))}
-                onDoubleClick={it.open}
+                onClick={() => { setSel(it.key); it.open() }}
                 onKeyDown={(e) => e.key === 'Enter' && it.open()}
               >
                 {it.app ? <AppIcon id={it.app} size={view === 'grid' ? 52 : 22} /> : it.thumb ? <img className="f-thumb" src={it.thumb} alt="" loading="lazy" /> : it.cert && view === 'grid' ? <div className="f-badge"><Badge cert={it.cert} /></div> : <FileIcon kind={it.kind} color={it.color} />}

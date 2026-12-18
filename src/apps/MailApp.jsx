@@ -6,7 +6,7 @@ import { sounds } from '../system/sounds'
 
 const INBOX = [
   { id: 1, from: p.name, subject: 'Thanks for visiting! 💌', time: 'Now', body: `Hi there,\n\nThanks for exploring my portfolio. If you'd like to work together, have a question, or just want to say hi, hit "New message" and write to me. It lands straight in my real inbox.\n\nCurrently open to: ${p.openTo}.\n\nTalk soon,\n${p.firstName}` },
-  { id: 2, from: 'TanishaOS', subject: 'Tips for exploring this computer', time: '9:41 AM', body: 'Double-click desktop icons, try the AI assistant, say "open projects" with the mic, and look out for hidden secrets. 👀' },
+  { id: 2, from: 'TanishaOS', subject: 'Tips for exploring this computer', time: '9:41 AM', body: 'Click desktop icons, try the AI assistant, say "open projects" with the mic, and look out for hidden secrets. 👀' },
   { id: 3, from: 'Recruiter Mode', subject: 'In a hurry? Here is the 30-second version', time: 'Yesterday', body: 'Click "Recruiter Mode" in the top bar for a clean, printable resume.' },
 ]
 
