@@ -16,7 +16,7 @@ export function WeatherWidget() {
   const [err, setErr] = useState(false)
   useEffect(() => {
     const u = `https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}&current=temperature_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1`
-    fetch(u).then((r) => r.json()).then((j) => setW(j)).catch(() => setErr(true))
+    fetch(u).then((r) => r.json()).then((j) => { if (j?.current && j?.daily) setW(j); else setErr(true) }).catch(() => setErr(true))
   }, [loc])
   const useMine = () =>
     navigator.geolocation?.getCurrentPosition((p) => setLoc({ lat: p.coords.latitude, lon: p.coords.longitude, name: 'Your location' }))

@@ -1,4 +1,4 @@
-import { Suspense, useState } from 'react'
+import { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Wifi, WifiOff, BatteryMedium, ChevronLeft, Share, Mic, BriefcaseBusiness, Search } from 'lucide-react'
 import Wallpaper from './Wallpaper'
 import AppIcon from './AppIcon'
@@ -9,8 +9,10 @@ import { Clock, useVoice } from './MenuBar'
 import { APPS, getComponent } from '../apps/registry'
 import { shareLink, useSystem } from '../system/store'
 
-const HOME = ['about', 'projects', 'assistant', 'timeline', 'certificates', 'photos', 'music', 'notes', 'calendar', 'store', 'guestbook', 'paint', 'camera', 'cards', 'snakes', 'activity', 'terminal', 'trash', 'settings', 'finder']
-const DOCK = ['safari', 'mail', 'resume', 'settings']
+const HOME = ['about', 'projects', 'timeline', 'certificates', 'photos', 'music', 'notes', 'calendar', 'store', 'guestbook', 'resume', 'paint', 'camera', 'cards', 'snakes', 'activity', 'terminal', 'trash', 'finder']
+const DOCK = ['assistant', 'safari', 'mail', 'settings']
+const ROW_H = 98 // height of one icon row (icon + label + gap)
+const HERO_H = 126
 
 export default function MobileShell({ visitors }) {
   const sys = useSystem()
@@ -20,35 +22,91 @@ export default function MobileShell({ visitors }) {
   const top = state.windows.reduce((m, w) => (!w.minimized && w.z > (m?.z || 0) ? w : m), null)
   const Comp = top && getComponent(top.app)
 
+  // iOS-style pager: [Today widgets] [Home page 1] [Home page 2 ...] with dots, icons never run under the dock.
+  const pagesRef = useRef(null)
+  const [H, setH] = useState(560)
+  const [page, setPage] = useState(1)
+  useLayoutEffect(() => {
+    const el = pagesRef.current
+    if (!el) return
+    const ro = new ResizeObserver(() => setH(el.clientHeight))
+    ro.observe(el)
+    setH(el.clientHeight)
+    el.scrollLeft = el.clientWidth // start on Home, Today is one swipe to the left
+    return () => ro.disconnect()
+  }, [])
+  const rows1 = Math.max(1, Math.floor((H - HERO_H - 24) / ROW_H))
+  const rowsN = Math.max(1, Math.floor((H - 24) / ROW_H))
+  const pages = []
+  let i = 0
+  pages.push(HOME.slice(i, (i += rows1 * 4)))
+  while (i < HOME.length) pages.push(HOME.slice(i, (i += rowsN * 4)))
+  const onScroll = (e) => setPage(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))
+  const goTo = (n) => pagesRef.current?.scrollTo({ left: n * pagesRef.current.clientWidth, behavior: 'smooth' })
+
+  // swipe up on the home bar, or swipe right from the left edge, to leave an app (iOS gestures)
+  const swipe = useRef(null)
+  const down = (e) => { swipe.current = { x: e.clientX, y: e.clientY } }
+  const up = (e) => {
+    const s0 = swipe.current; swipe.current = null
+    if (!s0 || !top) return
+    const dx = e.clientX - s0.x, dy = e.clientY - s0.y
+    if (dy < -50 && Math.abs(dx) < 80) dispatch({ type: 'close', id: top.id })
+    else if (s0.x < 28 && dx > 70 && Math.abs(dy) < 60) dispatch({ type: 'close', id: top.id })
+  }
+  // swipe down from the top-right of the status bar opens Control Center
+  const stDown = useRef(null)
+  const statusDown = (e) => { stDown.current = { x: e.clientX, y: e.clientY } }
+  const statusUp = (e) => {
+    const s0 = stDown.current; stDown.current = null
+    if (!s0) return
+    const dy = e.clientY - s0.y
+    if (dy > 24 || (Math.abs(dy) < 6 && Math.abs(e.clientX - s0.x) < 6)) setCc((v) => !v)
+  }
+  useEffect(() => { if (top) setCc(false) }, [top?.id])
+
   return (
     <div className="mobile">
       <Wallpaper />
-      <div className="m-status" onClick={() => setCc(!cc)}>
+      <div className="m-status" onPointerDown={statusDown} onPointerUp={statusUp}>
         <b><Clock format="time" /></b>
         <span>{state.settings.wifi ? <Wifi size={14} /> : <WifiOff size={14} />} <BatteryMedium size={18} /></span>
       </div>
 
-      <div className="m-home">
-        <div className="m-hero glass">
-          <div>
-            <b>Hi, I'm Tanisha 👋</b>
-            <small>Tap an app to explore</small>
-          </div>
-          <div className="m-hero-btns">
-            <button onClick={() => ui({ recruiter: true })}><BriefcaseBusiness size={15} /> Recruiter</button>
-            <button className={listening ? 'listening' : ''} onClick={run} aria-label="Voice command"><Mic size={15} /></button>
-            <button onClick={() => ui({ spotlight: true })} aria-label="Search"><Search size={15} /></button>
-          </div>
-        </div>
-        <div className="m-widgets"><WidgetStack visitors={visitors} /></div>
-        <div className="m-grid">
-          {HOME.map((id) => (
-            <button key={id} className="app-tile" onClick={() => open(id)}>
-              <AppIcon id={id} size={58} />
-              <span>{APPS[id].title}</span>
-            </button>
-          ))}
-        </div>
+      <div className="m-pages" ref={pagesRef} onScroll={onScroll}>
+        <section className="m-page m-today">
+          <h2>Today</h2>
+          <div className="m-widgets"><WidgetStack visitors={visitors} /></div>
+        </section>
+        {pages.map((ids, n) => (
+          <section className="m-page" key={n}>
+            {n === 0 && (
+              <div className="m-hero glass">
+                <div>
+                  <b>Hi, I'm Tanisha 👋</b>
+                  <small>Tap an app to explore</small>
+                </div>
+                <div className="m-hero-btns">
+                  <button onClick={() => ui({ recruiter: true })}><BriefcaseBusiness size={15} /> Recruiter</button>
+                  <button className={listening ? 'listening' : ''} onClick={run} aria-label="Voice command"><Mic size={15} /></button>
+                  <button onClick={() => ui({ spotlight: true })} aria-label="Search"><Search size={15} /></button>
+                </div>
+              </div>
+            )}
+            <div className="m-grid">
+              {ids.map((id) => (
+                <button key={id} className="app-tile" onClick={() => open(id)}>
+                  <AppIcon id={id} size={58} />
+                  <span>{APPS[id].title}</span>
+                </button>
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
+
+      <div className="m-dots" aria-hidden="true">
+        {[0, ...pages.map((_, n) => n + 1)].map((n) => <i key={n} className={n === page ? 'on' : ''} onClick={() => goTo(n)} />)}
       </div>
 
       <div className="m-dock glass">
@@ -60,7 +118,7 @@ export default function MobileShell({ visitors }) {
       </div>
 
       {top && (
-        <div className={`m-app app-${top.app}`} key={top.id}>
+        <div className={`m-app app-${top.app}`} key={top.id} onPointerDown={down} onPointerUp={up}>
           <div className="m-app-bar">
             <button onClick={() => dispatch({ type: 'close', id: top.id })}><ChevronLeft size={20} /> Home</button>
             <b>{top.app === 'finder' && top.props?.path ? top.props.path : top.title}</b>

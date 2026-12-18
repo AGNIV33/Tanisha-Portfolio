@@ -498,3 +498,16 @@
 .as-who img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1.5px rgba(255,255,255,.5); }
 .as-who span { display: flex; flex-direction: column; font-weight: 600; font-size: 13px; line-height: 1.2; }
 .as-who small { font-weight: 400; opacity: .6; font-size: 11px; }
+
+@media (max-width: 767px) {
+  .settings, .s-main, .s-group { min-width: 0; max-width: 100%; }
+  .s-main { padding: 14px 12px; overflow-x: hidden; }
+  .s-row { flex-wrap: wrap; gap: 8px; }
+  .s-row input[type=range] { width: min(130px, 40vw); }
+  .s-seg { flex-wrap: wrap; }
+  .am-table { overflow-x: auto; }
+  .am-table th, .am-table td { padding: 6px 8px; white-space: nowrap; }
+  .am-foot { flex-wrap: wrap; gap: 8px; }
+  .m-app .window-body { min-width: 0; }
+  .m-app button, .m-app .s-seg button, .m-app .toggle { min-height: 36px; }
+}
