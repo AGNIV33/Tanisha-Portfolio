@@ -1,13 +1,15 @@
 import { useRef } from 'react'
 import AppIcon from './AppIcon'
-import { APPS, DOCK_APPS } from '../apps/registry'
+import { APPS } from '../apps/registry'
 import { useSystem } from '../system/store'
-
-const MORE = ['timeline', 'guestbook', 'paint', 'camera', 'cards', 'snakes', 'activity', 'terminal']
+import { layout, useLayout } from '../system/layout'
+import { sounds } from '../system/sounds'
 
 export default function Dock() {
   const { state, open, ui, dispatch } = useSystem()
+  const lay = useLayout()
   const ref = useRef(null)
+  const moved = useRef(false)
   const { dockSize, dockMagnify } = state.settings
   const running = new Set(state.windows.map((w) => (w.app === 'finder' && w.props?.path === 'Projects' ? 'projects' : w.app)))
 
@@ -23,6 +25,7 @@ export default function Dock() {
   }
   // Launching an app that isn't running makes its icon bounce, like macOS.
   const launch = (e, id) => {
+    if (moved.current) return
     if (!running.has(id) && id !== 'trash') {
       const ic = e.currentTarget.querySelector('.dock-ic')
       ic.classList.remove('bouncing')
@@ -43,12 +46,54 @@ export default function Dock() {
       items.push(['Hide', () => wins.forEach((w) => dispatch({ type: 'minimize', id: w.id }))])
       items.push(['Quit', () => dispatch({ type: 'closeApp', app: APPS[id].alias?.app || id })])
     }
+    items.push(lay.dock.includes(id) ? ['Remove from Dock', () => layout.unpin(id)] : ['Keep in Dock', () => layout.pin(id)])
+    if (id !== 'trash') items.push(lay.desk.includes(id) ? ['Remove from Desktop', () => layout.removeDesk(id)] : ['Add to Desktop', () => layout.addDesk(id)])
     items.push(['Copy Link to App', () => navigator.clipboard?.writeText(`${location.origin}/?app=${id}`)])
     ui({ ctx: { x: e.clientX, y: Math.min(e.clientY, innerHeight - 40 - items.length * 28), items } })
   }
 
+  // Drag an icon up and out of the dock to remove it (with a puff of smoke, like macOS).
+  const dragOut = (e, id) => {
+    if (e.button !== 0 || id === 'trash' || !lay.dock.includes(id)) return
+    const el = e.currentTarget
+    const sx = e.clientX, sy = e.clientY
+    const dockTop = ref.current.getBoundingClientRect().top
+    moved.current = false
+    let out = false
+    const move = (ev) => {
+      const dx = ev.clientX - sx, dy = ev.clientY - sy
+      if (!moved.current && Math.hypot(dx, dy) < 8) return
+      moved.current = true
+      out = ev.clientY < dockTop - 50
+      el.style.transform = `translate(${dx}px, ${dy}px)`
+      el.style.zIndex = 99
+      el.style.opacity = out ? 0.6 : 1
+      el.style.transition = 'none'
+      el.classList.toggle('lifting', true)
+    }
+    const up = (ev) => {
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerup', up)
+      el.classList.remove('lifting')
+      el.style.cssText = ''
+      if (moved.current && out) {
+        const p = document.createElement('div')
+        p.className = 'poof'
+        p.style.left = ev.clientX + 'px'
+        p.style.top = ev.clientY + 'px'
+        document.body.appendChild(p)
+        setTimeout(() => p.remove(), 600)
+        sounds.pop?.()
+        layout.unpin(id)
+      }
+      setTimeout(() => { moved.current = false }, 0)
+    }
+    window.addEventListener('pointermove', move)
+    window.addEventListener('pointerup', up)
+  }
+
   const item = (id) => (
-    <button key={id} className="dock-item" onClick={(e) => launch(e, id)} onContextMenu={(e) => menu(e, id)} aria-label={APPS[id].title}>
+    <button key={id} className="dock-item" onPointerDown={(e) => dragOut(e, id)} onClick={(e) => launch(e, id)} onContextMenu={(e) => menu(e, id)} aria-label={APPS[id].title}>
       <span className="dock-tip">{APPS[id].title}</span>
       <span className="dock-ic"><AppIcon id={id} size={dockSize} /></span>
       {running.has(id) && <i className="run-dot" />}
@@ -58,9 +103,10 @@ export default function Dock() {
   return (
     <div className="dock-wrap">
       <div className="dock glass" ref={ref} onPointerMove={onMove} onPointerLeave={reset} style={{ '--ds': dockSize + 'px' }}>
-        {DOCK_APPS.map(item)}
+        {lay.dock.filter((id) => APPS[id]).map(item)}
+        {[...running].filter((id) => APPS[id] && !lay.dock.includes(id) && id !== 'trash').length > 0 && <span className="dock-sep" />}
+        {[...running].filter((id) => APPS[id] && !lay.dock.includes(id) && id !== 'trash').map(item)}
         <span className="dock-sep" />
-        {MORE.filter((id) => running.has(id)).map(item)}
         <LaunchpadButton size={dockSize} />
         {item('trash')}
       </div>
@@ -73,8 +119,20 @@ function LaunchpadButton({ size }) {
   return (
     <button className="dock-item" onClick={() => ui({ launchpad: !state.ui.launchpad, spotlight: false })} aria-label="All apps">
       <span className="dock-tip">All Apps</span>
-      <div className="app-icon launchpad-icon" style={{ width: size, height: size, borderRadius: size * 0.235 }}>
-        {Array.from({ length: 9 }, (_, i) => <i key={i} />)}
+      <div className="app-icon bs" style={{ width: size, height: size, borderRadius: size * 0.225 }}>
+        <svg viewBox="0 0 100 100" width={size} height={size}>
+          <defs>
+            <linearGradient id="lpBg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#f2f3f6" /><stop offset="1" stopColor="#9da3ad" /></linearGradient>
+            <linearGradient id="lpBody" x1="0" x2="1"><stop offset="0" stopColor="#d9dce2" /><stop offset="1" stopColor="#fafafc" /></linearGradient>
+          </defs>
+          <rect width="100" height="100" fill="url(#lpBg)" />
+          <g transform="rotate(45 50 50)">
+            <path d="M50 14 C 64 26 66 46 62 66 H38 C34 46 36 26 50 14Z" fill="url(#lpBody)" stroke="#7b818c" strokeWidth="1.4" />
+            <circle cx="50" cy="40" r="7" fill="#3a8ff0" stroke="#5a606b" strokeWidth="2" />
+            <path d="M38 52 L28 70 L38 66Z M62 52 L72 70 L62 66Z" fill="#e0453a" stroke="#a82e26" strokeWidth="1" />
+            <path d="M44 66 H56 L50 84Z" fill="#ffb02e" />
+          </g>
+        </svg>
       </div>
     </button>
   )

@@ -571,3 +571,36 @@ input, textarea, .md, pre, p { user-select: text; }
 .wp-tint { position: absolute; inset: 0; mix-blend-mode: multiply; pointer-events: none; transition: opacity 2s, background 2s; }
 .desk-icon.dragging { opacity: .85; pointer-events: none; cursor: grabbing; }
 .desk-icon { touch-action: none; }
+
+/* ───────── Customisable desktop: widget sizes, desktop stickies, dock poof ───────── */
+.dw { position: relative; }
+.dw.dw-s { grid-column: auto; }
+.dw.dw-m, .dw.dw-l { grid-column: 1 / 3; }
+.dw.dw-l { zoom: 1.18; }
+.dw-rings.dw-m .dw-ring-row, .dw-rings.dw-l .dw-ring-row { gap: 16px; }
+.dw-s .dw-ring-row { flex-wrap: wrap; }
+.dw-cal.dw-m .dw-grid, .dw-cal.dw-l .dw-grid { font-size: 11px; }
+.dw-cal.dw-m b, .dw-cal.dw-l b { font-size: 11px; }
+.dw-tiles.dw-s { grid-template-columns: repeat(2, 1fr); }
+.dw-rem.dw-s { min-height: 0; }
+.dw-rem.dw-l { min-height: 190px; }
+.dw-grip { position: absolute; right: 6px; bottom: 6px; width: 14px; height: 14px; cursor: nwse-resize; opacity: 0; transition: opacity .15s; border-right: 2.5px solid rgba(255,255,255,.7); border-bottom: 2.5px solid rgba(255,255,255,.7); border-radius: 0 0 6px 0; }
+.dw:hover .dw-grip { opacity: .8; }
+.desk-stickies { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.dsticky { position: absolute; pointer-events: auto; display: flex; flex-direction: column; border-radius: 3px; box-shadow: 0 10px 24px rgba(0,0,0,.35), 0 1px 2px rgba(0,0,0,.3); color: #4a3d00; min-width: 120px; min-height: 110px; }
+.ds-top { height: 22px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 6px; cursor: grab; background: rgba(0,0,0,.07); border-radius: 3px 3px 0 0; }
+.ds-top:active { cursor: grabbing; }
+.ds-x { opacity: 0; width: 15px; height: 15px; border-radius: 50%; display: grid; place-items: center; color: #4a3d00; transition: opacity .15s; }
+.dsticky:hover .ds-x, .dsticky:hover .ds-dots, .dsticky:focus-within .ds-dots { opacity: 1; }
+.ds-dots { display: flex; gap: 4px; opacity: 0; transition: opacity .15s; }
+.ds-dots button { width: 10px; height: 10px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0,0,0,.3); }
+.ds-dots button.on { box-shadow: inset 0 0 0 2px rgba(0,0,0,.55); }
+.dsticky textarea { flex: 1; min-height: 0; resize: none; border: 0; outline: 0; background: transparent; padding: 8px 10px; font-family: 'Segoe Print', 'Bradley Hand', 'Comic Sans MS', cursive; color: #3b3000; line-height: 1.3; }
+.dsticky small { padding: 0 10px 6px; opacity: .65; font-size: 11px; }
+.ds-grip { position: absolute; right: 2px; bottom: 2px; width: 16px; height: 16px; cursor: nwse-resize; background: linear-gradient(135deg, transparent 50%, rgba(0,0,0,.28) 50%, rgba(0,0,0,.28) 58%, transparent 58%, transparent 70%, rgba(0,0,0,.28) 70%, rgba(0,0,0,.28) 78%, transparent 78%); }
+.sticky { cursor: grab; }
+.dock-item.lifting { cursor: grabbing; pointer-events: none; }
+.poof { position: fixed; width: 80px; height: 80px; margin: -40px 0 0 -40px; z-index: 9500; pointer-events: none; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.95), rgba(220,220,230,.7) 45%, rgba(200,200,210,0) 70%); animation: poof .55s ease-out forwards; }
+@keyframes poof { from { transform: scale(.4); opacity: 1; } to { transform: scale(2.2); opacity: 0; } }
+.ctx-menu { z-index: 7600; }
+.desktop.lp-open .dock-wrap { z-index: 7500; }

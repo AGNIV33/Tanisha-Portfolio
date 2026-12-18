@@ -6,17 +6,20 @@ import Window from './Window'
 import ControlCenter from './ControlCenter'
 import Widgets from './Widgets'
 import DesktopWidgets from './DesktopWidgets'
+import DesktopStickies from './DesktopStickies'
+import { layout, useLayout } from '../system/layout'
 import QuickLook from './QuickLook'
 import Launchpad from './Launchpad'
 import MissionControl from './MissionControl'
 import SpacesBar from './SpacesBar'
 import { sounds } from '../system/sounds'
 import AppIcon from './AppIcon'
-import { APPS, DESKTOP_ICONS } from '../apps/registry'
+import { APPS } from '../apps/registry'
 import { useSystem } from '../system/store'
 
 export default function Desktop({ visitors }) {
   const { state, open, ui, toast, dispatch } = useSystem()
+  const lay = useLayout()
   const [sel, setSel] = useState(null)
   const [pos, setPos] = useState(() => { try { return JSON.parse(localStorage.getItem('tos.iconPos') || '{}') } catch { return {} } })
   const dragged = useRef(false)
@@ -80,6 +83,7 @@ export default function Desktop({ visitors }) {
         ['Open', () => open(id)],
         ['Quick Look', () => ui({ quicklook: { title: APPS[id].title, kind: 'text', data: `${APPS[id].title}\n\nDouble-click to open it.` } })],
         ['Copy Link', () => navigator.clipboard?.writeText(`${location.origin}/?app=${id}`).then(() => toast('Link copied 🔗', `${location.origin}/?app=${id}`, { silent: true, app: 'safari' }))],
+        ...(id === 'trash' ? [] : [['Remove from Desktop', () => layout.removeDesk(id)]]),
         ['Reset Icon Positions', () => savePos({})],
       ] } })
     }
@@ -91,7 +95,9 @@ export default function Desktop({ visitors }) {
     ['Mission Control', () => ui({ mission: true })],
     [state.ui.stage ? 'Turn Stage Manager Off' : 'Turn Stage Manager On', () => ui({ stage: !state.ui.stage })],
     ['Reset Icon Positions', () => savePos({})],
-    ['New Sticky Note', () => open('guestbook')],
+    ['New Sticky Note', () => layout.addSticky({ x: 360 + Math.random() * 120, y: 120 + Math.random() * 80 })],
+    ...layout.WIDGETS.filter((w) => lay.widgets[w].hidden).map((w) => [`Add Widget: ${{ rings: 'Activity Rings', cal: 'Calendar', tiles: 'Shortcuts', rem: 'Reminders' }[w]}`, () => layout.showWidget(w)]),
+    ['Reset Desktop Layout', () => { savePos({}); layout.reset() }],
     ['Recruiter Mode', () => ui({ recruiter: true })],
     ['Show Widgets', () => ui({ widgets: true })],
     ['Lock Screen', () => window.dispatchEvent(new Event('tos:lock'))],
@@ -100,7 +106,7 @@ export default function Desktop({ visitors }) {
   ]
 
   return (
-    <div className={'desktop' + (state.space !== null ? ' in-space' : '') + (state.ui.stage ? ' stage-on' : '')} onContextMenu={onContext} onPointerDown={(e) => {
+    <div className={'desktop' + (state.space !== null ? ' in-space' : '') + (state.ui.stage ? ' stage-on' : '') + (state.ui.launchpad ? ' lp-open' : '')} onContextMenu={onContext} onPointerDown={(e) => {
       if (!e.target.closest('.ctx-menu')) state.ui.ctx && ui({ ctx: null })
       if (!e.target.closest('.desk-icon')) setSel(null)
     }}>
@@ -108,7 +114,7 @@ export default function Desktop({ visitors }) {
       <MenuBar visitors={visitors} activeApp={top?.app} />
 
       <div className="desk-icons">
-        {DESKTOP_ICONS.map((id) => (
+        {lay.desk.map((id) => (
           <button
             key={id}
             data-id={id}
@@ -135,6 +141,7 @@ export default function Desktop({ visitors }) {
       </div>
 
       <DesktopWidgets />
+      <DesktopStickies />
 
       <div className="windows">
         {state.windows.map((w) => (

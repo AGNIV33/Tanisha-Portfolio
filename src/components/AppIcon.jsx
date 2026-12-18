@@ -5,41 +5,57 @@ const day = new Date()
 const ICONS = {
   finder: (
     <>
-      <defs><linearGradient id="fi1" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#6ad0ff" /><stop offset="1" stopColor="#1a8cff" /></linearGradient></defs>
-      <rect width="100" height="100" fill="url(#fi1)" />
-      <path d="M52 0 C44 30 40 52 50 60 L44 60 C42 75 44 88 48 100 L100 100 L100 0Z" fill="#eef3fa" />
-      <path d="M52 0 C44 30 40 52 50 60 L44 60 C42 75 44 88 48 100" fill="none" stroke="#1d2a3a" strokeWidth="3" />
-      <rect x="27" y="30" width="5" height="14" rx="2.5" fill="#1d2a3a" /><rect x="68" y="30" width="5" height="14" rx="2.5" fill="#1d2a3a" />
-      <path d="M22 70 Q50 86 80 70" fill="none" stroke="#1d2a3a" strokeWidth="3.5" strokeLinecap="round" />
+      <defs>
+        <linearGradient id="fiL" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#58c8fb" /><stop offset="1" stopColor="#1b86f5" /></linearGradient>
+        <linearGradient id="fiR" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#c9efff" /><stop offset="1" stopColor="#6fc3f7" /></linearGradient>
+      </defs>
+      <rect width="100" height="100" fill="url(#fiR)" />
+      <path d="M0 0 H55 C50 22 46 40 52 56 C46 62 44 70 46 80 C47 88 50 94 54 100 H0Z" fill="url(#fiL)" />
+      <path d="M55 0 C50 22 46 40 52 56 C46 62 44 70 46 80 C47 88 50 94 54 100" fill="none" stroke="#0e2a47" strokeWidth="2.6" strokeLinecap="round" />
+      <rect x="27" y="27" width="5.5" height="15" rx="2.75" fill="#0e2a47" /><rect x="66" y="27" width="5.5" height="15" rx="2.75" fill="#0e2a47" />
+      <path d="M52 56 C 56 62 60 64 62 62" fill="none" stroke="#0e2a47" strokeWidth="2.6" strokeLinecap="round" />
+      <path d="M20 68 Q50 90 80 68" fill="none" stroke="#0e2a47" strokeWidth="3.4" strokeLinecap="round" />
     </>
   ),
   safari: (
     <>
-      <rect width="100" height="100" fill="#fff" />
-      <defs><radialGradient id="sf1"><stop offset="0" stopColor="#5ec8ff" /><stop offset="1" stopColor="#0a6cff" /></radialGradient></defs>
-      <circle cx="50" cy="50" r="40" fill="url(#sf1)" />
-      {Array.from({ length: 36 }, (_, i) => <line key={i} x1="50" y1="12" x2="50" y2={i % 3 ? 16 : 19} stroke="#fff" strokeWidth="1" transform={`rotate(${i * 10} 50 50)`} />)}
-      <g transform="rotate(45 50 50)"><path d="M50 18 L56 50 L44 50Z" fill="#ff3b30" /><path d="M50 82 L56 50 L44 50Z" fill="#f2f2f2" /></g>
+      <defs>
+        <linearGradient id="sfBg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#ffffff" /><stop offset="1" stopColor="#dfe6ee" /></linearGradient>
+        <linearGradient id="sfC" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#1fb4ff" /><stop offset="1" stopColor="#0652dd" /></linearGradient>
+      </defs>
+      <rect width="100" height="100" fill="url(#sfBg)" />
+      <circle cx="50" cy="50" r="40" fill="#fff" stroke="#c9d3df" strokeWidth="1.5" />
+      <circle cx="50" cy="50" r="36.5" fill="url(#sfC)" />
+      {Array.from({ length: 60 }, (_, i) => <line key={i} x1="50" y1="15" x2="50" y2={i % 5 ? 17.5 : 20.5} stroke="#fff" strokeWidth={i % 5 ? 0.7 : 1.4} transform={`rotate(${i * 6} 50 50)`} />)}
+      <g transform="rotate(45 50 50)"><path d="M50 22 L57 50 L43 50Z" fill="#ff3b30" /><path d="M50 78 L57 50 L43 50Z" fill="#f4f4f6" /></g>
+      <circle cx="50" cy="50" r="2.5" fill="#fff" />
     </>
   ),
   settings: (
     <>
-      <defs><linearGradient id="st1" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#d9d9de" /><stop offset="1" stopColor="#8e8e95" /></linearGradient></defs>
-      <rect width="100" height="100" fill="url(#st1)" />
-      <g fill="#4a4a50">
-        {Array.from({ length: 12 }, (_, i) => <rect key={i} x="46" y="10" width="8" height="14" rx="2" transform={`rotate(${i * 30} 50 50)`} />)}
-        <circle cx="50" cy="50" r="30" />
+      <defs>
+        <linearGradient id="stBg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#eceef2" /><stop offset="1" stopColor="#a6abb4" /></linearGradient>
+        <linearGradient id="stG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#7f848d" /><stop offset="1" stopColor="#4b4f57" /></linearGradient>
+      </defs>
+      <rect width="100" height="100" fill="url(#stBg)" />
+      <g fill="url(#stG)">
+        {Array.from({ length: 12 }, (_, i) => <rect key={i} x="45.5" y="9" width="9" height="15" rx="2.5" transform={`rotate(${i * 30} 50 50)`} />)}
+        <circle cx="50" cy="50" r="31" />
       </g>
-      <circle cx="50" cy="50" r="22" fill="#c8c8ce" /><circle cx="50" cy="50" r="9" fill="#4a4a50" />
-      {Array.from({ length: 3 }, (_, i) => <rect key={i} x="48" y="30" width="4" height="12" fill="#4a4a50" transform={`rotate(${i * 120} 50 50)`} />)}
+      <circle cx="50" cy="50" r="22.5" fill="#d4d7dd" /><circle cx="50" cy="50" r="10" fill="#5a5e66" />
+      <circle cx="50" cy="50" r="22.5" fill="none" stroke="#b6bac2" strokeWidth="1.5" />
     </>
   ),
   mail: (
     <>
-      <defs><linearGradient id="ml1" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#4fc3ff" /><stop offset="1" stopColor="#0a6cff" /></linearGradient></defs>
-      <rect width="100" height="100" fill="url(#ml1)" />
-      <rect x="16" y="28" width="68" height="46" rx="5" fill="#fff" />
-      <path d="M17 31 L50 56 L83 31" fill="none" stroke="#b9d7f5" strokeWidth="3" />
+      <defs>
+        <linearGradient id="mlBg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#5dc8ff" /><stop offset="1" stopColor="#0a63f0" /></linearGradient>
+        <linearGradient id="mlFl" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#ffffff" /><stop offset="1" stopColor="#dbe7f5" /></linearGradient>
+      </defs>
+      <rect width="100" height="100" fill="url(#mlBg)" />
+      <rect x="14" y="26" width="72" height="50" rx="6" fill="#fff" />
+      <path d="M14 32 Q14 26 20 26 H80 Q86 26 86 32 L50 58Z" fill="url(#mlFl)" stroke="#c5d6ea" strokeWidth="1" />
+      <path d="M14 74 L40 52 M86 74 L60 52" stroke="#d3deec" strokeWidth="1.6" />
     </>
   ),
   calendar: (
@@ -59,18 +75,22 @@ const ICONS = {
   ),
   music: (
     <>
-      <defs><linearGradient id="mu1" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#ff6584" /><stop offset="1" stopColor="#fa233b" /></linearGradient></defs>
-      <rect width="100" height="100" fill="url(#mu1)" />
-      <path d="M40 30 L72 24 L72 66" fill="none" stroke="#fff" strokeWidth="6" strokeLinejoin="round" /><path d="M40 30 L40 72" stroke="#fff" strokeWidth="6" />
-      <ellipse cx="33" cy="73" rx="9" ry="7" fill="#fff" /><ellipse cx="65" cy="67" rx="9" ry="7" fill="#fff" />
+      <defs><linearGradient id="muBg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#ff6b81" /><stop offset="1" stopColor="#f3162d" /></linearGradient></defs>
+      <rect width="100" height="100" fill="url(#muBg)" />
+      <path d="M38 28 L72 20 V64" fill="none" stroke="#fff" strokeWidth="2" />
+      <path d="M38 28 L72 20 V34 L38 42Z" fill="#fff" />
+      <rect x="35" y="28" width="5.5" height="42" fill="#fff" /><rect x="69" y="20" width="5.5" height="42" fill="#fff" />
+      <ellipse cx="30" cy="71" rx="11.5" ry="9" fill="#fff" /><ellipse cx="64" cy="63" rx="11.5" ry="9" fill="#fff" />
     </>
   ),
   notes: (
     <>
-      <rect width="100" height="100" fill="#fffef8" />
-      <rect width="100" height="28" fill="#ffd60a" />
-      {[44, 58, 72, 86].map((y) => <line key={y} x1="0" x2="100" y1={y} y2={y} stroke="#e3e1d8" strokeWidth="1.5" />)}
-      <line x1="0" x2="100" y1="28" y2="28" stroke="#d9b800" strokeWidth="1" strokeDasharray="2 2" />
+      <defs><linearGradient id="ntHd" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#ffe45c" /><stop offset="1" stopColor="#ffcc00" /></linearGradient></defs>
+      <rect width="100" height="100" fill="#fffefa" />
+      <rect width="100" height="24" fill="url(#ntHd)" />
+      <line x1="0" x2="100" y1="24" y2="24" stroke="#e0b400" strokeWidth="1" />
+      {[40, 54, 68, 82].map((y) => <line key={y} x1="8" x2="92" y1={y} y2={y} stroke="#e4e2da" strokeWidth="1.6" />)}
+      <rect x="14" y="10" width="40" height="5" rx="2.5" fill="#a67f00" opacity=".55" />
     </>
   ),
   terminal: (
@@ -91,11 +111,12 @@ const ICONS = {
   ),
   about: (
     <>
-      <defs><linearGradient id="ab1" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#d9b48a" /><stop offset="1" stopColor="#a87a4c" /></linearGradient></defs>
-      <rect width="100" height="100" fill="url(#ab1)" />
-      <rect x="18" y="12" width="66" height="78" rx="6" fill="#f7f1e6" />
-      <rect x="14" y="12" width="10" height="78" rx="3" fill="#8a5a2e" />
-      <circle cx="54" cy="42" r="12" fill="#9a8f84" /><path d="M32 78 C 34 60, 74 60, 76 78Z" fill="#9a8f84" />
+      <defs><linearGradient id="abBg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#f1ddb8" /><stop offset="1" stopColor="#c99a5b" /></linearGradient></defs>
+      <rect width="100" height="100" fill="url(#abBg)" />
+      <rect x="22" y="10" width="64" height="80" rx="5" fill="#fbf7ee" />
+      <rect x="14" y="10" width="12" height="80" rx="3" fill="#a8764a" />
+      {[26, 42, 58, 74].map((y) => <rect key={y} x="10" y={y} width="10" height="7" rx="2" fill="#f2c55c" />)}
+      <circle cx="56" cy="40" r="12" fill="#a39b92" /><path d="M34 80 C 36 60, 76 60, 78 80Z" fill="#a39b92" />
     </>
   ),
   projects: (
