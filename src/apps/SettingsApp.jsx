@@ -45,7 +45,8 @@ export default function SettingsApp({ win, sys }) {
   const [tab, setTab] = useState(win.props?.tab || 'general')
   const [hist, setHist] = useState([])
   const [q, setQ] = useState('')
-  const go = (t) => { setHist((h) => [...h, tab]); setTab(t) }
+  const [det, setDet] = useState(!!win.props?.tab) // phone: false = list of sections, true = a section is open
+  const go = (t) => { setHist((h) => [...h, tab]); setTab(t); setDet(true) }
   const s = sys.state.settings
   const set = sys.setSetting
   const lay = useLayout()
@@ -76,7 +77,7 @@ export default function SettingsApp({ win, sys }) {
   const match = (n) => n.toLowerCase().includes(q.toLowerCase())
 
   return (
-    <div className="settings">
+    <div className={'settings' + (det ? ' m-detail' : '')}>
       <aside className="s-side">
         <label className="s-search"><Search size={13} /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" /></label>
         <button className="s-user" onClick={() => go('about')}>
@@ -90,7 +91,7 @@ export default function SettingsApp({ win, sys }) {
         {GROUPS.map((g, gi) => (
           <div key={gi} className="s-section">
             {g.filter(([, n]) => match(n)).map(([id, name, I, c]) => (
-              <button key={id} className={sidebarTab === id ? 'on' : ''} onClick={() => { setHist([]); setTab(id) }}>
+              <button key={id} className={sidebarTab === id ? 'on' : ''} onClick={() => { setHist([]); setTab(id); setDet(true) }}>
                 <span className="s-ic" style={{ background: c }}><I size={13} /></span>
                 {name}
               </button>
@@ -100,6 +101,7 @@ export default function SettingsApp({ win, sys }) {
       </aside>
       <section className="s-pane">
         <header className="s-head">
+          <button className="s-mback" onClick={() => setDet(false)} aria-label="All settings"><ChevronLeft size={18} /> Settings</button>
           <button onClick={back} disabled={!hist.length} aria-label="Back"><ChevronLeft size={16} /></button>
           <button disabled aria-label="Forward"><ChevronRight size={16} /></button>
           <b>{label}</b>
