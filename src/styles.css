@@ -45,7 +45,7 @@ input, textarea, .md, pre, p { user-select: text; }
 .custom-cursor, .custom-cursor * {
   cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Cpath d='M5 3l15 9.5-6.6 1.4 3.9 7.4-3 1.6-3.9-7.5L5 20z' fill='%23111' stroke='%23fff' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") 5 3, auto;
 }
-.custom-cursor button, .custom-cursor a, .custom-cursor .dock-item, .custom-cursor [role='switch'] {
+.custom-cursor a {
   cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Ccircle cx='13' cy='13' r='7' fill='%23e94f8a' fill-opacity='.85' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E") 13 13, pointer;
 }
 .custom-cursor input, .custom-cursor textarea { cursor: text; }
@@ -707,3 +707,9 @@ input, textarea, .md, pre, p { user-select: text; }
 @media (max-width: 1250px) { .mb-visitors { display: none !important; } }
 @media (max-width: 1050px) { .mb-pill.recruiter-btn { font-size: 0 !important; gap: 0; padding: 0 7px; } .mb-pill.recruiter-btn svg { margin: 0; } }
 @media (max-width: 900px) { .mb-left > button:nth-child(n+4) { display: none; } }
+
+/* ───────── Mac-style cursor: buttons and controls keep the normal arrow (only links and text change it) ───────── */
+html:not(.custom-cursor) button, html:not(.custom-cursor) [role='button'], html:not(.custom-cursor) [role='switch'],
+html:not(.custom-cursor) .dock-item, html:not(.custom-cursor) .desk-icon, html:not(.custom-cursor) label,
+html:not(.custom-cursor) select, html:not(.custom-cursor) input[type=checkbox], html:not(.custom-cursor) input[type=range] { cursor: default !important; }
+html:not(.custom-cursor) .sticky, html:not(.custom-cursor) .ds-top, html:not(.custom-cursor) .dw { cursor: default !important; }
