@@ -210,7 +210,6 @@ export default function SettingsApp({ win, sys }) {
               <Row label="24-hour clock"><Toggle on={s.menu24h} onChange={(v) => set({ menu24h: v })} /></Row>
               <Row label="Show seconds"><Toggle on={s.menuSeconds} onChange={(v) => set({ menuSeconds: v })} /></Row>
               <Row label="Show the date"><Toggle on={s.menuDate} onChange={(v) => set({ menuDate: v })} /></Row>
-              <Row label="Show the visitor count"><Toggle on={s.menuVisitors} onChange={(v) => set({ menuVisitors: v })} /></Row>
               <Row label="Show the Recruiter Mode button"><Toggle on={s.menuRecruiter} onChange={(v) => set({ menuRecruiter: v })} /></Row>
             </div>
             <h4 className="s-h">Desktop</h4>

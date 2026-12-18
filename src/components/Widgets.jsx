@@ -121,7 +121,6 @@ export function WidgetStack({ visitors, notifications }) {
         <MiniCalendar />
       </div>
       <WeatherWidget />
-      <VisitorWidget visitors={visitors} />
     </>
   )
 }

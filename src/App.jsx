@@ -67,7 +67,7 @@ export default function App() {
     const app = params.get('app')
     if (app && APPS[app]) setTimeout(() => open(app), 300)
     else if (!isMobile) setTimeout(() => open('about'), 500)
-    const t1 = setTimeout(() => toast('Welcome 👋', `You're visitor #${visitors || '…'}. Try the AI assistant, or say "open projects" with the mic.`), 1600)
+    const t1 = setTimeout(() => toast('Welcome 👋', `Try the AI assistant, or say "open projects" with the mic.`), 1600)
     const t2 = setTimeout(() => toast('🔋 Battery Low', "5% remaining. Just kidding, it's a website. But Tanisha's energy is at 100%.", { app: 'settings' }), 180000)
     return () => [t1, t2].forEach(clearTimeout)
     // eslint-disable-next-line react-hooks/exhaustive-deps

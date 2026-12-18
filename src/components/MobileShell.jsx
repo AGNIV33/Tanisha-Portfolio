@@ -32,7 +32,7 @@ export default function MobileShell({ visitors }) {
         <div className="m-hero glass">
           <div>
             <b>Hi, I'm Tanisha 👋</b>
-            <small>Tap an app to explore · {visitors ? visitors.toLocaleString() : '…'} users logged in</small>
+            <small>Tap an app to explore</small>
           </div>
           <div className="m-hero-btns">
             <button onClick={() => ui({ recruiter: true })}><BriefcaseBusiness size={15} /> Recruiter</button>

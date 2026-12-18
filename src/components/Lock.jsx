@@ -67,7 +67,6 @@ export default function Lock({ visitors, onUnlock, onSleep, onRestart, onShutDow
           <Fingerprint size={15} /> Touch ID or enter password
         </button>
         {hint && <div className="lock-hint">Hint: any password works. Type anything and press Enter.</div>}
-        <div className="lock-visitors"><span className="dot-live" /> {visitors ? visitors.toLocaleString() : '…'} users have logged in</div>
       </div>
 
       <div className="lock-power">

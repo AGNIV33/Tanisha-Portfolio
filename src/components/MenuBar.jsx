@@ -145,7 +145,6 @@ export default function MenuBar({ visitors, activeApp }) {
         {s.menuRecruiter && <button className="mb-pill recruiter-btn" onClick={() => ui({ recruiter: true })} title="A clean, simple resume view">
           <BriefcaseBusiness size={13} /> Recruiter Mode
         </button>}
-        {s.menuVisitors && <span className="mb-visitors" title="Visitors so far"><Users size={13} /> {visitors ? visitors.toLocaleString() : '…'} logged in</span>}
         <button className={'mb-icon' + (listening ? ' listening' : '')} onClick={run} title='Voice commands: try "open projects"'>
           <Mic size={15} />
         </button>
