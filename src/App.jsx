@@ -57,6 +57,7 @@ export default function App() {
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? 'dark' : 'light'
     document.documentElement.style.setProperty('--accent', settings.accent)
+    document.documentElement.classList.toggle('lg-lens', !!window.chrome && !isMobile)
     document.documentElement.classList.toggle('custom-cursor', settings.customCursor && !isMobile)
   }, [dark, settings.accent, settings.customCursor, isMobile])
 

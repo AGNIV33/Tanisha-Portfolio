@@ -749,3 +749,30 @@ html:not(.custom-cursor) .sticky, html:not(.custom-cursor) .ds-top, html:not(.cu
 /* a little more body so the panels read as solid frosted glass even where the GPU blur is weak */
 .control-center { background: rgba(38, 36, 46, .74) !important; }
 .widgets-panel .widget { background: rgba(36, 34, 44, .74); }
+
+/* ───────── Liquid Glass (macOS 26 style) ─────────
+   Static surfaces only: blur + saturation, a soft tint, a bright specular rim, an inner glow and (in Chromium)
+   edge refraction through the #lg-lens SVG filter. Everything else falls back to plain blur. */
+:root { --lgbg: rgba(255,255,255,.34); --lgdark: rgba(30,30,38,.5); }
+[data-theme='dark'] { --lgbg: rgba(44,44,52,.46); --lgdark: rgba(24,24,30,.54); }
+.dock, .control-center, .widgets-panel .widget, .toast, .dropdown, .ctx-menu {
+  --lgfill: var(--lgbg);
+  background: linear-gradient(135deg, rgba(255,255,255,.28) 0%, rgba(255,255,255,.04) 38%, rgba(255,255,255,0) 62%, rgba(255,255,255,.12) 100%), var(--lgfill) !important;
+  backdrop-filter: blur(16px) saturate(190%) brightness(1.06);
+  -webkit-backdrop-filter: blur(16px) saturate(190%) brightness(1.06);
+  border: .5px solid rgba(255,255,255,.32) !important;
+  box-shadow: inset 2px 2px 1px -1px rgba(255,255,255,.8), inset -1.5px -1.5px 1px -1px rgba(255,255,255,.4), inset 0 0 26px rgba(255,255,255,.1), 0 16px 44px rgba(0,0,0,.3) !important;
+}
+.control-center, .widgets-panel .widget { --lgfill: var(--lgdark); }
+html.lg-lens .dock, html.lg-lens .control-center, html.lg-lens .widgets-panel .widget, html.lg-lens .dropdown, html.lg-lens .ctx-menu, html.lg-lens .toast {
+  backdrop-filter: url(#lg-lens) blur(14px) saturate(190%) brightness(1.06);
+}
+.dock { box-shadow: inset 2px 2px 1px -1px rgba(255,255,255,.85), inset -1.5px -1.5px 1px -1px rgba(255,255,255,.45), inset 0 0 22px rgba(255,255,255,.12), 0 12px 36px rgba(0,0,0,.3) !important; }
+.menubar.glass-bar { box-shadow: inset 0 -1px 0 rgba(255,255,255,.28), 0 1px 12px rgba(0,0,0,.12); }
+.control-center .cc-pill, .control-center .cc-tile, .control-center .cc-round { background: rgba(255,255,255,.16); box-shadow: inset 1.5px 1.5px 1px -1px rgba(255,255,255,.6), inset 0 0 14px rgba(255,255,255,.07), 0 4px 14px rgba(0,0,0,.14); }
+/* liquid glass fixes: keep the blue weather card, readable calendar headings, stronger tint under the notification list */
+.widgets-panel .widget.weather { background: linear-gradient(160deg, rgba(74,144,226,.82), rgba(42,82,152,.82)) !important; }
+.widgets-panel .mc-h { color: rgba(255,255,255,.7); }
+.widgets-panel .mini-cal .mc-month { color: #ff6259; font-weight: 700; }
+.control-center, .widgets-panel .widget { --lgfill: rgba(26, 26, 34, .6); }
+[data-theme='dark'] .control-center, [data-theme='dark'] .widgets-panel .widget { --lgfill: rgba(20, 20, 26, .62); }
