@@ -560,3 +560,17 @@
   .m-app .accents button, .m-app .pt-colors button, .m-app .gb-colors button { min-height: 0; flex: none; }
   .accents button { width: 28px; height: 28px; border-radius: 50%; }
 }
+@media (max-width: 767px) {
+  /* Settings main list on phone: iOS grouped cards that fill the screen */
+  .settings:not(.m-detail) { background: var(--side); }
+  .settings .s-side { background: var(--side); flex: 1; min-height: 0; gap: 14px; padding: 14px 16px 28px; justify-content: flex-start; }
+  .settings .s-search { margin-bottom: 0; padding: 10px 12px; font-size: 16px; border-radius: 12px; }
+  .settings .s-section { background: var(--card); border-radius: 14px; padding: 0; gap: 0; overflow: hidden; border: .5px solid var(--line); }
+  .settings .s-section > button { min-height: 58px; padding: 10px 14px; font-size: 17px; gap: 14px; border-radius: 0; border-bottom: .5px solid var(--line); background: transparent !important; color: var(--text) !important; font-weight: 400 !important; }
+  .settings .s-section > button:last-child { border-bottom: 0; }
+  .settings .s-section > button .s-ic { width: 32px; height: 32px; border-radius: 8px; }
+  .settings .s-section > button .s-ic svg { width: 18px; height: 18px; }
+  .settings .s-side .s-user { background: var(--card); border-radius: 14px; border: .5px solid var(--line); min-height: 64px; padding: 10px 14px; flex: none; }
+  .settings .s-side .s-user.s-hire { min-height: 58px; font-size: 17px; }
+  .settings .s-side .s-user img, .settings .s-side .s-user .s-avatar { width: 46px; height: 46px; }
+}
