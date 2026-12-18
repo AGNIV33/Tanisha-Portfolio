@@ -34,7 +34,8 @@
   color-scheme: dark;
 }
 * { box-sizing: border-box; margin: 0; }
-html, body, #root { height: 100%; overflow: hidden; }
+html, body, #root { height: 100%; overflow: hidden; overflow: clip; }
+html, body { position: fixed; inset: 0; width: 100%; margin: 0; }
 body { font-family: var(--font); font-size: 13px; color: var(--text); background: #000; -webkit-font-smoothing: antialiased; user-select: none; -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; }
 input, textarea, select { font: inherit; color: inherit; }
@@ -697,3 +698,12 @@ input, textarea, .md, pre, p { user-select: text; }
 .dw-edge-r { top: 14px; bottom: 14px; right: 0; width: 8px; cursor: ew-resize; }
 .dw-edge-b { left: 14px; right: 14px; bottom: 0; height: 8px; cursor: ns-resize; }
 .dw.live { will-change: width, height; contain: layout paint; }
+
+/* ───────── Menu bar: never spill off the right edge; drop the least important items first ───────── */
+.menubar { overflow: hidden; min-width: 0; }
+.mb-left { min-width: 0; flex: 0 1 auto; overflow: hidden; }
+.mb-right { flex: 0 0 auto; }
+.mb-left > button, .mb-right > button, .mb-right > span { flex: none; white-space: nowrap; }
+@media (max-width: 1250px) { .mb-visitors { display: none !important; } }
+@media (max-width: 1050px) { .mb-pill.recruiter-btn { font-size: 0 !important; gap: 0; padding: 0 7px; } .mb-pill.recruiter-btn svg { margin: 0; } }
+@media (max-width: 900px) { .mb-left > button:nth-child(n+4) { display: none; } }
