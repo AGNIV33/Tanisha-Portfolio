@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { Plane, Wifi, Bluetooth, Radio, Moon, Sun, Lock, ScreenShare, Flashlight, Timer, Calculator, Camera, SkipBack, SkipForward, Play, Pause, SunMedium, Volume2, VolumeX, X } from 'lucide-react'
+import { Plane, Wifi, Bluetooth, Radio, Moon, Sun, Lock, Bell, BellOff, Flashlight, Timer, Calculator, Camera, SkipBack, SkipForward, Play, Pause, SunMedium, Volume2, VolumeX, X } from 'lucide-react'
 import { useSystem } from '../system/store'
 import { useMusic, player } from '../system/music'
 
@@ -50,7 +50,7 @@ export default function MobileControlCenter({ onClose }) {
           </div>
         </div>
         <button className={'mcc-t mcc-sq mcc-lock' + (lock ? ' on red' : '')} onClick={() => setLock(!lock)} aria-label="Orientation lock"><Lock size={24} /></button>
-        <button className="mcc-t mcc-sq mcc-mirror" onClick={() => go('about')} aria-label="About Tanisha"><ScreenShare size={24} /></button>
+        <button className={'mcc-t mcc-sq mcc-mirror' + (s.muted ? ' on red' : '')} onClick={() => setSetting({ muted: !s.muted })} aria-label="Silent mode">{s.muted ? <BellOff size={24} /> : <Bell size={24} />}</button>
         <div className="mcc-t mcc-vwrap mcc-bri"><VSlider value={s.brightness} onChange={(v) => setSetting({ brightness: Math.max(20, v) })} icon={SunMedium} label="Brightness" /></div>
         <div className="mcc-t mcc-vwrap mcc-vol"><VSlider value={s.muted ? 0 : s.volume} onChange={(v) => setSetting({ volume: v, muted: false })} icon={s.muted || !s.volume ? VolumeX : Volume2} label="Volume" /></div>
         <button className={'mcc-t mcc-focus' + (s.focus ? ' on purple' : '')} onClick={() => setSetting({ focus: !s.focus })}><Moon size={24} /><span><b>Focus</b><small>{s.focus ? 'On' : 'Off'}</small></span></button>

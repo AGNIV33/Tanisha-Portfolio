@@ -863,3 +863,10 @@ button.mcc-t:active { transform: scale(.95); }
 .mcc-grid > .mcc-lock { grid-column: 1; grid-row: 3; } .mcc-grid > .mcc-mirror { grid-column: 2; grid-row: 3; }
 .mcc-grid > .mcc-bri { grid-column: 3; } .mcc-grid > .mcc-vol { grid-column: 4; }
 .mcc-focus { grid-row: 4; } .mcc-row { grid-row: 5; }
+
+/* closer to the real iPhone look: round lock/bell, pill Focus, glassier tiles */
+.mcc-lock, .mcc-mirror { border-radius: 50% !important; aspect-ratio: 1; width: 100%; height: auto; }
+.mcc-focus { border-radius: 999px !important; }
+.mcc-t { background: linear-gradient(160deg, rgba(255,255,255,.3), rgba(255,255,255,.12)); box-shadow: inset 1.5px 1.5px 1px -1px rgba(255,255,255,.7), inset 0 0 18px rgba(255,255,255,.06); }
+.mcc-vwrap { background: rgba(255,255,255,.22); }
+.mcc-focus small { display: none; } .mcc-focus::after { content: '⌃⌄'; font-size: 11px; opacity: .6; margin-left: auto; letter-spacing: -2px; }
