@@ -4,7 +4,7 @@ import AppBoundary from './AppBoundary'
 import Wallpaper from './Wallpaper'
 import AppIcon from './AppIcon'
 import QuickLook from './QuickLook'
-import { ControlCenterBody } from './ControlCenter'
+import MobileControlCenter from './MobileControlCenter'
 import { WidgetStack } from './Widgets'
 import { Clock, useVoice } from './MenuBar'
 import { APPS, getComponent } from '../apps/registry'
@@ -74,7 +74,7 @@ export default function MobileShell({ visitors }) {
   }
 
   return (
-    <div className="mobile">
+    <div className={'mobile' + (cc ? ' cc-open' : '')}>
       <Wallpaper />
       <div className="m-status" onPointerDown={statusDown} onPointerUp={statusUp}>
         <b><Clock format="time" /></b>
@@ -146,9 +146,7 @@ export default function MobileShell({ visitors }) {
       {cc && (
         <>
           <div className="control-center glass m-cc" onPointerDown={ccDown} onPointerUp={ccUp}>
-            <div className="m-cc-top"><b>Control Center</b><button onClick={() => setCc(false)} aria-label="Close">Done</button></div>
-            <ControlCenterBody />
-            <div className="m-cc-grab" onClick={() => setCc(false)} aria-label="Swipe up to close"><i /></div>
+            <MobileControlCenter onClose={() => setCc(false)} />
           </div>
         </>
       )}
