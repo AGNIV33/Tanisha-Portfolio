@@ -59,5 +59,6 @@ export const layout = {
   addSticky: (s) => set({ stickies: [...data.stickies, { id: 'd' + Date.now() + Math.floor(Math.random() * 99), w: 190, h: 170, color: '#fff59d', text: '', ...s }] }),
   patchSticky: (id, p) => set({ stickies: data.stickies.map((s) => (s.id === id ? { ...s, ...p } : s)) }),
   removeSticky: (id) => set({ stickies: data.stickies.filter((s) => s.id !== id) }),
+  resetDock: () => set({ dock: [...DOCK_APPS] }),
   reset: () => { localStorage.removeItem('tos.iconPos'); set(defaults()) },
 }

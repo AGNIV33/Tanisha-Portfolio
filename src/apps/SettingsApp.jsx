@@ -2,6 +2,9 @@ import { useEffect, useState } from 'react'
 import { Wifi, Bluetooth, Palette, Image, SunMedium, Volume2, AppWindow, Timer, Info, MousePointer2, Search, ChevronLeft, ChevronRight, Globe, Zap, Settings as Cog, Briefcase } from 'lucide-react'
 import { WALLPAPERS, LIVE, livePhase } from '../system/wallpapers'
 import { profile } from '../data/profile'
+import { APPS } from './registry'
+import AppIcon from '../components/AppIcon'
+import { layout, useLayout } from '../system/layout'
 
 const GROUPS = [
   [
@@ -23,6 +26,9 @@ const GROUPS = [
 const TABS = [...GROUPS.flat(), ['about', 'About', Info, '#8e8e93']]
 const ACCENTS = ['#007aff', '#af52de', '#ff2d55', '#ff3b30', '#ff9500', '#ffcc00', '#34c759', '#8e8e93']
 
+function Seg({ value, opts, onChange }) {
+  return <div className="s-seg">{opts.map(([v, l]) => <button key={v} className={value === v ? 'on' : ''} onClick={() => onChange(v)}>{l}</button>)}</div>
+}
 function Toggle({ on, onChange }) {
   return <button className={'toggle' + (on ? ' on' : '')} onClick={() => onChange(!on)} role="switch" aria-checked={on}><i /></button>
 }
@@ -42,6 +48,7 @@ export default function SettingsApp({ win, sys }) {
   const go = (t) => { setHist((h) => [...h, tab]); setTab(t) }
   const s = sys.state.settings
   const set = sys.setSetting
+  const lay = useLayout()
   useEffect(() => {
     if (win.props?.tab) setTab(win.props.tab)
   }, [win.nonce, win.props?.tab])
@@ -171,11 +178,48 @@ export default function SettingsApp({ win, sys }) {
         )}
 
         {tab === 'dock' && (
-          <div className="s-group">
-            <Row label="Dock size" sub={s.dockSize + 'px'}><input type="range" min="38" max="68" value={s.dockSize} onChange={(e) => set({ dockSize: +e.target.value })} /></Row>
-            <Row label="Magnification"><Toggle on={s.dockMagnify} onChange={(v) => set({ dockMagnify: v })} /></Row>
-            <Row label="Show hidden files" sub="Shortcut: Ctrl/⌘ + Shift + ."><Toggle on={sys.state.showHidden} onChange={(v) => sys.dispatch({ type: 'hidden', value: v })} /></Row>
-          </div>
+          <>
+            <h4 className="s-h">Dock</h4>
+            <div className="s-group">
+              <Row label="Size" sub={s.dockSize + 'px'}><input type="range" min="32" max="76" value={s.dockSize} onChange={(e) => set({ dockSize: +e.target.value })} /></Row>
+              <Row label="Magnification"><Toggle on={s.dockMagnify} onChange={(v) => set({ dockMagnify: v })} /></Row>
+              {s.dockMagnify && <Row label="Magnification amount" sub={s.dockZoom.toFixed(2) + '×'}><input type="range" min="1.2" max="2.4" step="0.05" value={s.dockZoom} onChange={(e) => set({ dockZoom: +e.target.value })} /></Row>}
+              <Row label="Position on screen"><Seg value={s.dockPos} opts={[['left', 'Left'], ['bottom', 'Bottom'], ['right', 'Right']]} onChange={(v) => set({ dockPos: v })} /></Row>
+              <Row label="Automatically hide and show the Dock"><Toggle on={s.dockAutoHide} onChange={(v) => set({ dockAutoHide: v })} /></Row>
+              <Row label="Style"><Seg value={s.dockStyle} opts={[['glass', 'Glass'], ['dark', 'Dark'], ['light', 'Light'], ['clear', 'Clear'], ['solid', 'Solid']]} onChange={(v) => set({ dockStyle: v })} /></Row>
+              <Row label="Rounded corners"><Toggle on={s.dockRound} onChange={(v) => set({ dockRound: v })} /></Row>
+              <Row label="Spacing between icons" sub={s.dockSpacing + 'px'}><input type="range" min="0" max="16" value={s.dockSpacing} onChange={(e) => set({ dockSpacing: +e.target.value })} /></Row>
+              <Row label="Show indicators for open applications"><Toggle on={s.dockIndicators} onChange={(v) => set({ dockIndicators: v })} /></Row>
+              <Row label="Show open apps that aren't pinned"><Toggle on={s.dockRecents} onChange={(v) => set({ dockRecents: v })} /></Row>
+              <Row label="Show app names on hover"><Toggle on={s.dockLabels} onChange={(v) => set({ dockLabels: v })} /></Row>
+              <Row label="Animate opening applications"><Toggle on={s.dockBounce} onChange={(v) => set({ dockBounce: v })} /></Row>
+              <Row label="Show Launchpad in the Dock"><Toggle on={s.dockLaunchpad} onChange={(v) => set({ dockLaunchpad: v })} /></Row>
+              <Row label="Show Bin in the Dock"><Toggle on={s.dockTrash} onChange={(v) => set({ dockTrash: v })} /></Row>
+            </div>
+            <h4 className="s-h">Apps in the Dock</h4>
+            <div className="s-group s-apps">
+              {Object.entries(APPS).filter(([id]) => id !== 'trash' && id !== 'resume').map(([id, a]) => (
+                <div key={id} className="s-app"><AppIcon id={id} size={24} /><span>{a.title}</span><Toggle on={lay.dock.includes(id)} onChange={(v) => (v ? layout.pin(id) : layout.unpin(id))} /></div>
+              ))}
+            </div>
+            <div className="s-group"><Row label="Reset the Dock" sub="Put the pinned apps back to the original set"><button className="btn" onClick={() => { layout.resetDock(); set({ dockSize: 52, dockZoom: 1.75, dockPos: 'bottom', dockAutoHide: false, dockStyle: 'glass', dockSpacing: 4, dockRound: true, dockIndicators: true, dockRecents: true, dockLabels: true, dockBounce: true, dockLaunchpad: true, dockTrash: true, dockMagnify: true }) }}>Reset</button></Row></div>
+            <h4 className="s-h">Menu bar</h4>
+            <div className="s-group">
+              <Row label="Automatically hide and show the menu bar"><Toggle on={s.menuAutoHide} onChange={(v) => set({ menuAutoHide: v })} /></Row>
+              <Row label="Solid menu bar" sub="Turn off the see-through blur"><Toggle on={s.menuSolid} onChange={(v) => set({ menuSolid: v })} /></Row>
+              <Row label="24-hour clock"><Toggle on={s.menu24h} onChange={(v) => set({ menu24h: v })} /></Row>
+              <Row label="Show seconds"><Toggle on={s.menuSeconds} onChange={(v) => set({ menuSeconds: v })} /></Row>
+              <Row label="Show the date"><Toggle on={s.menuDate} onChange={(v) => set({ menuDate: v })} /></Row>
+              <Row label="Show the visitor count"><Toggle on={s.menuVisitors} onChange={(v) => set({ menuVisitors: v })} /></Row>
+              <Row label="Show the Recruiter Mode button"><Toggle on={s.menuRecruiter} onChange={(v) => set({ menuRecruiter: v })} /></Row>
+            </div>
+            <h4 className="s-h">Desktop</h4>
+            <div className="s-group">
+              <Row label="Widgets" sub="Add, remove and resize widgets"><button className="btn" onClick={() => window.dispatchEvent(new Event('tos:widget-gallery'))}>Edit Widgets…</button></Row>
+              <Row label="Show hidden files" sub="Shortcut: Ctrl/⌘ + Shift + ."><Toggle on={sys.state.showHidden} onChange={(v) => sys.dispatch({ type: 'hidden', value: v })} /></Row>
+              <Row label="Reset desktop icons and widgets"><button className="btn" onClick={() => layout.reset()}>Reset</button></Row>
+            </div>
+          </>
         )}
 
         {tab === 'saver' && (

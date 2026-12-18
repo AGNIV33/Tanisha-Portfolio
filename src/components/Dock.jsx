@@ -6,27 +6,31 @@ import { layout, useLayout } from '../system/layout'
 import { sounds } from '../system/sounds'
 
 export default function Dock() {
-  const { state, open, ui, dispatch } = useSystem()
+  const sys = useSystem()
+  const { state, open, ui, dispatch } = sys
   const lay = useLayout()
   const ref = useRef(null)
   const moved = useRef(false)
-  const { dockSize, dockMagnify } = state.settings
+  const { dockSize: wantedSize, dockMagnify, dockZoom, dockPos, dockAutoHide, dockStyle, dockSpacing, dockRound, dockIndicators, dockRecents, dockLabels, dockBounce, dockLaunchpad, dockTrash } = state.settings
+  const vert = dockPos !== 'bottom'
+  // A side dock has limited height, so shrink the icons until they all fit.
+  const dockSize = vert ? Math.max(28, Math.min(wantedSize, Math.floor((innerHeight - 130) / (lay.dock.length + 4)) - dockSpacing)) : wantedSize
   const running = new Set(state.windows.map((w) => (w.app === 'finder' && w.props?.path === 'Projects' ? 'projects' : w.app)))
 
   const onMove = (e) => {
     if (!dockMagnify) return
     ref.current.querySelectorAll('.dock-item').forEach((el) => {
       const r = el.getBoundingClientRect()
-      const d = Math.abs(e.clientX - (r.left + r.width / 2))
+      const d = vert ? Math.abs(e.clientY - (r.top + r.height / 2)) : Math.abs(e.clientX - (r.left + r.width / 2))
       const k = Math.max(0, 1 - d / 190)
-      const s = 1 + (1 - Math.cos(k * Math.PI)) / 2 * 0.75
+      const s = 1 + (1 - Math.cos(k * Math.PI)) / 2 * (dockZoom - 1)
       el.style.setProperty('--s', s.toFixed(3))
     })
   }
   // Launching an app that isn't running makes its icon bounce, like macOS.
   const launch = (e, id) => {
     if (moved.current) return
-    if (!running.has(id) && id !== 'trash') {
+    if (dockBounce && !running.has(id) && id !== 'trash') {
       const ic = e.currentTarget.querySelector('.dock-ic')
       ic.classList.remove('bouncing')
       void ic.offsetWidth
@@ -92,25 +96,44 @@ export default function Dock() {
     window.addEventListener('pointerup', up)
   }
 
+  const extras = dockRecents ? [...running].filter((id) => APPS[id] && !lay.dock.includes(id) && id !== 'trash') : []
   const item = (id) => (
     <button key={id} className="dock-item" onPointerDown={(e) => dragOut(e, id)} onClick={(e) => launch(e, id)} onContextMenu={(e) => menu(e, id)} aria-label={APPS[id].title}>
       <span className="dock-tip">{APPS[id].title}</span>
       <span className="dock-ic"><AppIcon id={id} size={dockSize} /></span>
-      {running.has(id) && <i className="run-dot" />}
+      {dockIndicators && running.has(id) && <i className="run-dot" />}
     </button>
   )
 
+  // Right-click the dock itself (not an icon) for quick settings.
+  const dockMenu = (e) => {
+    e.preventDefault()
+    e.stopPropagation()
+    const set = (p) => () => sys.setSetting(p)
+    ui({ ctx: { x: e.clientX, y: Math.max(40, e.clientY - 250), items: [
+      [dockAutoHide ? 'Turn Hiding Off' : 'Turn Hiding On', set({ dockAutoHide: !dockAutoHide })],
+      [dockMagnify ? 'Turn Magnification Off' : 'Turn Magnification On', set({ dockMagnify: !dockMagnify })],
+      [(dockPos === 'left' ? '✓ ' : '   ') + 'Position on Left', set({ dockPos: 'left' })],
+      [(dockPos === 'bottom' ? '✓ ' : '   ') + 'Position on Bottom', set({ dockPos: 'bottom' })],
+      [(dockPos === 'right' ? '✓ ' : '   ') + 'Position on Right', set({ dockPos: 'right' })],
+      ['Dock Settings…', () => open('settings', { tab: 'dock' })],
+    ] } })
+  }
+
   return (
-    <div className="dock-wrap">
-      <div className="dock glass" ref={ref} onPointerMove={onMove} onPointerLeave={reset} style={{ '--ds': dockSize + 'px' }}>
+    <>
+    {dockAutoHide && <div className={'dock-hot ' + dockPos} />}
+    <div className={`dock-wrap pos-${dockPos}` + (dockAutoHide ? ' autohide' : '')}>
+      <div className={`dock glass style-${dockStyle}` + (dockRound ? '' : ' square') + (dockLabels ? '' : ' nolabels')} ref={ref} onPointerMove={onMove} onPointerLeave={reset} onContextMenu={dockMenu} style={{ '--ds': dockSize + 'px', gap: dockSpacing + 'px' }}>
         {lay.dock.filter((id) => APPS[id]).map(item)}
-        {[...running].filter((id) => APPS[id] && !lay.dock.includes(id) && id !== 'trash').length > 0 && <span className="dock-sep" />}
-        {[...running].filter((id) => APPS[id] && !lay.dock.includes(id) && id !== 'trash').map(item)}
-        <span className="dock-sep" />
-        <LaunchpadButton size={dockSize} />
-        {item('trash')}
+        {extras.length > 0 && <span className="dock-sep" />}
+        {extras.map(item)}
+        {(dockLaunchpad || dockTrash) && <span className="dock-sep" />}
+        {dockLaunchpad && <LaunchpadButton size={dockSize} />}
+        {dockTrash && item('trash')}
       </div>
     </div>
+    </>
   )
 }
 

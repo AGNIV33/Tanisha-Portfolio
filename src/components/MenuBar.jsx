@@ -34,16 +34,19 @@ export function useVoice() {
 }
 
 export function Clock({ format = 'menubar' }) {
+  const { state } = useSystem()
+  const { menu24h, menuSeconds, menuDate } = state.settings
   const [now, setNow] = useState(new Date())
   useEffect(() => {
-    const t = setInterval(() => setNow(new Date()), 1000 * 15)
+    const t = setInterval(() => setNow(new Date()), menuSeconds ? 1000 : 1000 * 15)
     return () => clearInterval(t)
-  }, [])
+  }, [menuSeconds])
+  const opts = { hour: 'numeric', minute: '2-digit', hour12: !menu24h, ...(menuSeconds && format !== 'time' ? { second: '2-digit' } : {}) }
   if (format === 'time') return now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
   return (
     <>
-      {now.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })}&nbsp;&nbsp;
-      {now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}
+      {menuDate && <>{now.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })}&nbsp;&nbsp;</>}
+      {now.toLocaleTimeString([], opts)}
     </>
   )
 }
@@ -104,7 +107,9 @@ export default function MenuBar({ visitors, activeApp }) {
   const toggle = (k) => ui({ menu: menu === k ? null : k, cc: false })
 
   return (
-    <div className="menubar glass-bar" onPointerLeave={() => {}}>
+    <>
+    {s.menuAutoHide && <div className="menu-hot" />}
+    <div className={'menubar glass-bar' + (s.menuAutoHide ? ' autohide' : '') + (s.menuSolid ? ' solid' : '')} onPointerLeave={() => {}}>
       <div className="mb-left">
         <button className={'mb-logo' + (menu === 'logo' ? ' on' : '')} onClick={() => toggle('logo')} aria-label="Main menu">
           <img src="/logo.png" alt="" className="mb-logo-img" draggable="false" />
@@ -137,10 +142,10 @@ export default function MenuBar({ visitors, activeApp }) {
             <button onClick={player.next} aria-label="Next"><SkipForward size={13} /></button>
           </div>
         )}
-        <button className="mb-pill recruiter-btn" onClick={() => ui({ recruiter: true })} title="A clean, simple resume view">
+        {s.menuRecruiter && <button className="mb-pill recruiter-btn" onClick={() => ui({ recruiter: true })} title="A clean, simple resume view">
           <BriefcaseBusiness size={13} /> Recruiter Mode
-        </button>
-        <span className="mb-visitors" title="Visitors so far"><Users size={13} /> {visitors ? visitors.toLocaleString() : '…'} logged in</span>
+        </button>}
+        {s.menuVisitors && <span className="mb-visitors" title="Visitors so far"><Users size={13} /> {visitors ? visitors.toLocaleString() : '…'} logged in</span>}
         <button className={'mb-icon' + (listening ? ' listening' : '')} onClick={run} title='Voice commands: try "open projects"'>
           <Mic size={15} />
         </button>
@@ -155,5 +160,6 @@ export default function MenuBar({ visitors, activeApp }) {
       </div>
       {listening && <div className="listening-pill glass">🎙️ Listening… say "open projects"</div>}
     </div>
+    </>
   )
 }
