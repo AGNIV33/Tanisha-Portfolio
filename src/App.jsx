@@ -61,6 +61,18 @@ export default function App() {
     document.documentElement.classList.toggle('custom-cursor', settings.customCursor && !isMobile)
   }, [dark, settings.accent, settings.customCursor, isMobile])
 
+  // Liquid Glass intensity (Settings → Appearance)
+  useEffect(() => {
+    const r = document.documentElement.style
+    const f = (settings.glassFrost ?? 55) / 100
+    const clear = settings.glassStyle === 'clear'
+    r.setProperty('--lgm', ((0.2 + f * 1.2) * (clear ? 0.5 : 1)).toFixed(3))
+    r.setProperty('--lgblur', `${Math.round(5 + f * 20)}px`)
+    r.setProperty('--lgsat', `${Math.round(150 + f * 70)}%`)
+    const disp = document.querySelector('#lg-lens feDisplacementMap')
+    if (disp) disp.setAttribute('scale', String(Math.round(((settings.glassLens ?? 60) / 100) * 56)))
+  }, [settings.glassFrost, settings.glassStyle, settings.glassLens])
+
   // After boot: deep link + gentle welcome + joke popups
   useEffect(() => {
     if (phase !== 'desktop') return

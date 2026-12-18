@@ -776,3 +776,12 @@ html.lg-lens .dock, html.lg-lens .control-center, html.lg-lens .widgets-panel .w
 .widgets-panel .mini-cal .mc-month { color: #ff6259; font-weight: 700; }
 .control-center, .widgets-panel .widget { --lgfill: rgba(26, 26, 34, .6); }
 [data-theme='dark'] .control-center, [data-theme='dark'] .widgets-panel .widget { --lgfill: rgba(20, 20, 26, .62); }
+
+/* Liquid Glass intensity: driven by Settings -> Appearance through --lgm (fill strength), --lgblur and --lgsat */
+:root { --lgm: 1; --lgblur: 14px; --lgsat: 190%; }
+.dock, .dropdown, .ctx-menu, .toast { --lgfill: rgba(255,255,255,calc(.34 * var(--lgm))); }
+[data-theme='dark'] .dock, [data-theme='dark'] .dropdown, [data-theme='dark'] .ctx-menu, [data-theme='dark'] .toast { --lgfill: rgba(44,44,52,calc(.46 * var(--lgm))); }
+.control-center, .widgets-panel .widget { --lgfill: rgba(26,26,34,calc(.6 * var(--lgm))); }
+[data-theme='dark'] .control-center, [data-theme='dark'] .widgets-panel .widget { --lgfill: rgba(20,20,26,calc(.62 * var(--lgm))); }
+.dock, .control-center, .widgets-panel .widget, .toast, .dropdown, .ctx-menu { backdrop-filter: blur(var(--lgblur)) saturate(var(--lgsat)) brightness(1.06); -webkit-backdrop-filter: blur(var(--lgblur)) saturate(var(--lgsat)) brightness(1.06); }
+html.lg-lens .dock, html.lg-lens .control-center, html.lg-lens .widgets-panel .widget, html.lg-lens .dropdown, html.lg-lens .ctx-menu, html.lg-lens .toast { backdrop-filter: url(#lg-lens) blur(var(--lgblur)) saturate(var(--lgsat)) brightness(1.06); }

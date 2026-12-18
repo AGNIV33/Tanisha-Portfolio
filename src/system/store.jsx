@@ -17,6 +17,9 @@ const defaultSettings = {
   focus: false,
   dockMagnify: true,
   dockSize: 52,
+  glassStyle: 'tinted', // 'clear' | 'tinted' (Liquid Glass, like macOS Settings)
+  glassFrost: 55, // 0 = very clear … 100 = frosted
+  glassLens: 60, // edge refraction strength 0..100
   iconSize: 54, // desktop icon size (px)
   dockZoom: 1.75,
   dockPos: 'bottom',

@@ -133,6 +133,11 @@ export default function SettingsApp({ win, sys }) {
                 ))}
               </div>
             </Row>
+            <Row label="Liquid Glass" sub="Clear is see-through, Tinted adds a soft colour">
+              <Seg value={s.glassStyle} opts={[['clear', 'Clear'], ['tinted', 'Tinted']]} onChange={(v) => set({ glassStyle: v })} />
+            </Row>
+            <Row label="Glass frosting" sub={s.glassFrost < 35 ? 'Clearer' : s.glassFrost > 70 ? 'Frostier' : 'Balanced'}><input type="range" min="0" max="100" value={s.glassFrost} onChange={(e) => set({ glassFrost: +e.target.value })} /></Row>
+            <Row label="Glass refraction" sub="How much the edges bend what is behind them (Chrome and Edge)"><input type="range" min="0" max="100" value={s.glassLens} onChange={(e) => set({ glassLens: +e.target.value })} /></Row>
             <Row label="Accent colour">
               <div className="accents">
                 {ACCENTS.map((c) => <button key={c} style={{ background: c }} className={s.accent === c ? 'on' : ''} onClick={() => set({ accent: c })} aria-label={c} />)}
