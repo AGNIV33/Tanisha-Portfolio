@@ -88,6 +88,7 @@ function Window({ win, focused, stageIdx = -1 }) {
     let x = win.x
     let y = win.y
     el.classList.add('dragging')
+    el.style.transition = 'none' // React may rewrite className on focus, so don't rely on the class alone
     let zone = null
     let ghost = null
     const showGhost = (z) => {
@@ -105,8 +106,12 @@ function Window({ win, focused, stageIdx = -1 }) {
       if (z?.name !== zone?.name) { zone = z; showGhost(z) }
     }
     const up = () => {
-      el.classList.remove('dragging')
+      // Commit the final position straight to the element, then clear the transform in the same frame.
+      // Otherwise the window flashes back to where it started until React re-renders.
+      if (!zone) { el.style.left = x + 'px'; el.style.top = y + 'px' }
       el.style.transform = ''
+      el.classList.remove('dragging')
+      requestAnimationFrame(() => { el.style.transition = '' })
       window.removeEventListener('pointermove', move)
       window.removeEventListener('pointerup', up)
       ghost?.remove()
