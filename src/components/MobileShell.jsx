@@ -64,6 +64,13 @@ export default function MobileShell({ visitors }) {
     if (dy > 24 || (Math.abs(dy) < 6 && Math.abs(e.clientX - s0.x) < 6)) setCc((v) => !v)
   }
   useEffect(() => { if (top) setCc(false) }, [top?.id])
+  // swipe up anywhere on the Control Center page to close it
+  const ccS = useRef(null)
+  const ccDown = (e) => { ccS.current = { y: e.clientY, x: e.clientX, t: e.target } }
+  const ccUp = (e) => {
+    const s0 = ccS.current; ccS.current = null
+    if (s0 && !s0.t.closest?.('input') && s0.y - e.clientY > 70 && Math.abs(e.clientX - s0.x) < 90) setCc(false)
+  }
 
   return (
     <div className="mobile">
@@ -135,8 +142,11 @@ export default function MobileShell({ visitors }) {
 
       {cc && (
         <>
-          <div className="menu-scrim" onPointerDown={() => setCc(false)} />
-          <div className="control-center glass m-cc"><ControlCenterBody /></div>
+          <div className="control-center glass m-cc" onPointerDown={ccDown} onPointerUp={ccUp}>
+            <div className="m-cc-top"><b>Control Center</b><button onClick={() => setCc(false)} aria-label="Close">Done</button></div>
+            <ControlCenterBody />
+            <div className="m-cc-grab" onClick={() => setCc(false)} aria-label="Swipe up to close"><i /></div>
+          </div>
         </>
       )}
       <QuickLook />
