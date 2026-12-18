@@ -148,7 +148,7 @@ export default function Desktop({ visitors }) {
         ))}
       </div>
 
-      {state.space !== null && <div className="edge-top" />}
+      {state.space !== null && <><div className="edge-top" /><div className="edge-bottom" /></>}
       <SpacesBar />
       <Dock />
       {state.ui.launchpad && <Launchpad />}

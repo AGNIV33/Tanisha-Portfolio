@@ -545,18 +545,19 @@ input, textarea, .md, pre, p { user-select: text; }
 .snap-ghost.on { opacity: 1; }
 .window.offspace { display: none; }
 .window.full { left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; border-radius: 0; z-index: 5500 !important; }
-.window.full .titlebar { height: 0; min-height: 0; overflow: hidden; border: 0; transition: height .2s; }
-.window.full:hover .titlebar:hover, .window.full .titlebar:hover { height: 38px; overflow: visible; }
+.window.full .titlebar { position: absolute; top: 0; left: 0; right: 0; z-index: 20; background: var(--glass-strong, rgba(40,40,44,.92)); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); transform: translateY(-110%); transition: transform .3s cubic-bezier(.3,.8,.3,1); }
+.desktop.in-space:has(.edge-top:hover, .menubar:hover) .window.full .titlebar, .window.full .titlebar:hover { transform: translateY(28px); }
 .menubar, .dock-wrap { transition: transform .3s cubic-bezier(.3,.8,.3,1); }
 .desktop.in-space .menubar { transform: translateY(-100%); z-index: 6200; }
 .desktop.in-space .dock-wrap { transform: translateY(calc(100% - 3px)); z-index: 6200; }
-.desktop.in-space:has(.edge-top:hover) .menubar, .desktop.in-space .menubar:hover, .desktop.in-space .dock-wrap:hover { transform: none; }
+.desktop.in-space:has(.edge-top:hover) .menubar, .desktop.in-space .menubar:hover, .desktop.in-space:has(.window.full .titlebar:hover) .menubar, .desktop.in-space .dock-wrap:hover, .desktop.in-space:has(.edge-bottom:hover) .dock-wrap { transform: none; }
+.edge-bottom { position: absolute; bottom: 0; left: 0; right: 0; height: 6px; z-index: 6300; }
 .edge-top { position: absolute; top: 0; left: 0; right: 0; height: 6px; z-index: 6300; }
 .spaces-bar { position: absolute; top: 34px; left: 50%; transform: translateX(-50%); z-index: 6100; display: flex; gap: 6px; padding: 4px; border-radius: 12px; transition: opacity .2s; }
 .spaces-bar button { padding: 4px 12px; border-radius: 8px; font-size: 12px; }
 .spaces-bar button.on { background: var(--accent); color: #fff; }
 .desktop.in-space .spaces-bar { opacity: 0; z-index: 6250; }
-.desktop.in-space:has(.edge-top:hover) .spaces-bar, .desktop.in-space .spaces-bar:hover { opacity: 1; }
+.desktop.in-space:has(.edge-top:hover):not(:has(.window.full .titlebar:hover)) .spaces-bar, .desktop.in-space .spaces-bar:hover { opacity: 1; }
 .window.staged { cursor: pointer; box-shadow: 0 8px 28px rgba(0,0,0,.4); transition: left .3s, top .3s, transform .3s cubic-bezier(.3,.8,.3,1); }
 .window.staged .window-body { pointer-events: none; }
 .stage-on .dwidgets { display: none; }
