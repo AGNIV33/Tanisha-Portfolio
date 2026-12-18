@@ -10,15 +10,15 @@ export const WSPEC = {
   cal: { base: 154, x: 182, y: 44, on: true, name: 'Calendar', info: 'This month at a glance' },
   tiles: { base: 322, x: 14, y: 222, on: true, name: 'Shortcuts', info: 'Open to work, Projects, Say hello, Ask AI' },
   rem: { base: 322, x: 14, y: 404, on: true, name: 'Reminders', info: 'A short to-do list' },
-  clock: { base: 154, x: 360, y: 60, name: 'Clock', info: 'Analog clock' },
+  clock: { base: 154, h: 176, x: 360, y: 60, name: 'Clock', info: 'Analog clock' },
   weather: { base: 154, x: 530, y: 60, name: 'Weather', info: 'Temperature for the day' },
   music: { base: 322, x: 360, y: 230, name: 'Music', info: 'Now playing, with play and skip' },
   notes: { base: 154, x: 700, y: 60, name: 'Notes', info: 'Your latest blog post' },
-  photo: { base: 154, x: 700, y: 230, name: 'Photos', info: 'Photo of the day' },
-  quick: { base: 154, x: 530, y: 230, name: 'Quick Note', info: 'Jot something down' },
+  photo: { base: 154, h: 150, x: 700, y: 230, name: 'Photos', info: 'Photo of the day' },
+  quick: { base: 154, h: 150, x: 530, y: 230, name: 'Quick Note', info: 'Jot something down' },
 }
 const WIDGETS = Object.keys(WSPEC)
-const wdefaults = () => Object.fromEntries(WIDGETS.map((k) => [k, { x: WSPEC[k].x, y: WSPEC[k].y, w: WSPEC[k].base, hidden: !WSPEC[k].on }]))
+const wdefaults = () => Object.fromEntries(WIDGETS.map((k) => [k, { x: WSPEC[k].x, y: WSPEC[k].y, w: WSPEC[k].base, h: WSPEC[k].h || null, hidden: !WSPEC[k].on }]))
 const defaults = () => ({
   dock: [...DOCK_APPS],
   desk: [...DESKTOP_ICONS],

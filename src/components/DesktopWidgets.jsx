@@ -38,14 +38,14 @@ function Clock() {
   const hand = (deg, len, w, c) => <line x1="50" y1="50" x2="50" y2={50 - len} stroke={c} strokeWidth={w} strokeLinecap="round" transform={`rotate(${deg} 50 50)`} />
   return (
     <>
-      <svg viewBox="0 0 100 100" className="dw-clock">
+      <div className="dw-clock-box"><svg viewBox="0 0 100 100" className="dw-clock">
         <circle cx="50" cy="50" r="47" fill="rgba(255,255,255,.12)" />
         {Array.from({ length: 12 }, (_, i) => <line key={i} x1="50" y1="8" x2="50" y2={i % 3 ? 12 : 15} stroke="#fff" strokeWidth={i % 3 ? 1.2 : 2.4} transform={`rotate(${i * 30} 50 50)`} />)}
         {hand(h * 30, 24, 3.6, '#fff')}
         {hand(m * 6, 35, 2.6, '#fff')}
         {hand(t.getSeconds() * 6, 38, 1.2, '#ff9f0a')}
         <circle cx="50" cy="50" r="3" fill="#ff9f0a" />
-      </svg>
+      </svg></div>
       <small className="dw-center">{profile.location?.split(',')[0] || 'India'}</small>
     </>
   )
@@ -153,26 +153,29 @@ export default function DesktopWidgets() {
     window.addEventListener('pointermove', move)
     window.addEventListener('pointerup', up)
   }
-  const startResize = (e, id) => {
+  // Drag the right edge, bottom edge or corner to change the shape. Only that one element is touched (no React
+  // re-render while dragging), and the final size is saved when the pointer is released.
+  const startResize = (e, id, mode) => {
     e.preventDefault()
     e.stopPropagation()
     const el = e.currentTarget.parentElement
+    const r0 = el.getBoundingClientRect()
     const base = WSPEC[id].base
-    const w0 = lay.widgets[id].w
-    const sx = e.clientX
-    let w = w0, raf = 0
+    const sx = e.clientX, sy = e.clientY
+    let w = r0.width, h = r0.height, raf = 0
     el.classList.add('live')
     const move = (ev) => {
-      w = Math.max(base * 0.7, Math.min(base * 2.2, w0 + (ev.clientX - sx)))
+      if (mode !== 'h') w = Math.max(base * 0.6, Math.min(base * 3, r0.width + ev.clientX - sx))
+      if (mode !== 'w') h = Math.max(72, Math.min(700, r0.height + ev.clientY - sy))
       cancelAnimationFrame(raf)
-      raf = requestAnimationFrame(() => { el.style.transform = `scale(${w / base})` })
+      raf = requestAnimationFrame(() => { el.style.width = w + 'px'; if (mode !== 'w') el.style.height = h + 'px' })
     }
     const up = () => {
       window.removeEventListener('pointermove', move)
       window.removeEventListener('pointerup', up)
       cancelAnimationFrame(raf)
       el.classList.remove('live')
-      layout.patchWidget(id, { w })
+      layout.patchWidget(id, mode === 'w' ? { w } : mode === 'h' ? { h } : { w, h })
     }
     window.addEventListener('pointermove', move)
     window.addEventListener('pointerup', up)
@@ -181,12 +184,14 @@ export default function DesktopWidgets() {
     e.preventDefault()
     e.stopPropagation()
     const base = WSPEC[id].base
-    const cur = lay.widgets[id].w / base
-    const near = (k) => Math.abs(cur - k) < 0.12
+    const h0 = WSPEC[id].h || null
+    const preset = (k, ratio = 1) => () => layout.patchWidget(id, { w: Math.round(base * k), h: h0 ? Math.round(h0 * k * ratio) : null })
     ui({ ctx: { x: e.clientX, y: e.clientY, items: [
-      [(near(0.85) ? '✓ ' : '   ') + 'Small', () => layout.patchWidget(id, { w: base * 0.85 })],
-      [(near(1) ? '✓ ' : '   ') + 'Medium', () => layout.patchWidget(id, { w: base })],
-      [(near(1.4) ? '✓ ' : '   ') + 'Large', () => layout.patchWidget(id, { w: base * 1.4 })],
+      ['Small', preset(0.85)],
+      ['Medium', preset(1)],
+      ['Large', preset(1.4)],
+      ['Wide', () => layout.patchWidget(id, { w: Math.round(base * 2), h: h0 ? Math.round(h0 * 0.8) : null })],
+      ['Tall', () => layout.patchWidget(id, { w: base, h: Math.round((h0 || 170) * 1.8) })],
       ['Remove Widget', () => layout.hideWidget(id)],
       ['Add Widget…', () => setGallery(true)],
     ] } })
@@ -199,11 +204,13 @@ export default function DesktopWidgets() {
           const w = lay.widgets[id]
           return (
             <div key={id} className={`dw dw-${id}`} data-widget={id}
-              style={{ left: w.x, top: w.y, width: WSPEC[id].base, transform: `scale(${w.w / WSPEC[id].base})` }}
+              style={{ left: w.x, top: w.y, width: w.w, height: w.h || 'auto' }}
               onPointerDown={(e) => startMove(e, id)} onClickCapture={(e) => moved.current && (e.stopPropagation(), e.preventDefault())}
               onContextMenu={(e) => menu(e, id)}>
               <Body id={id} open={open} />
-              <span className="dw-grip" onPointerDown={(e) => startResize(e, id)} title="Drag to resize" />
+              <span className="dw-edge dw-edge-r" onPointerDown={(e) => startResize(e, id, 'w')} />
+              <span className="dw-edge dw-edge-b" onPointerDown={(e) => startResize(e, id, 'h')} />
+              <span className="dw-grip" onPointerDown={(e) => startResize(e, id, 'wh')} title="Drag to resize" />
             </div>
           )
         })}
