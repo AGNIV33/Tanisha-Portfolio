@@ -17,6 +17,7 @@ const defaultSettings = {
   focus: false,
   dockMagnify: true,
   dockSize: 52,
+  iconSize: 54, // desktop icon size (px)
   dockZoom: 1.75,
   dockPos: 'bottom',
   dockAutoHide: false,

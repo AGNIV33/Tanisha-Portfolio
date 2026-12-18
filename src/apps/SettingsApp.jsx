@@ -214,6 +214,7 @@ export default function SettingsApp({ win, sys }) {
             </div>
             <h4 className="s-h">Desktop</h4>
             <div className="s-group">
+              <Row label="Icon size" sub={s.iconSize + 'px'}><input type="range" min="32" max="96" value={s.iconSize} onChange={(e) => set({ iconSize: +e.target.value })} /></Row>
               <Row label="Widgets" sub="Add, remove and resize widgets"><button className="btn" onClick={() => window.dispatchEvent(new Event('tos:widget-gallery'))}>Edit Widgets…</button></Row>
               <Row label="Show hidden files" sub="Shortcut: Ctrl/⌘ + Shift + ."><Toggle on={sys.state.showHidden} onChange={(v) => sys.dispatch({ type: 'hidden', value: v })} /></Row>
               <Row label="Reset desktop icons and widgets"><button className="btn" onClick={() => layout.reset()}>Reset</button></Row>

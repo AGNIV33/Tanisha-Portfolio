@@ -70,6 +70,7 @@ export default function Desktop({ visitors }) {
     window.addEventListener('pointermove', move)
     window.addEventListener('pointerup', up)
   }
+  const iconSize = state.settings.iconSize || 54
   const top = state.windows.reduce((m, w) => (!w.minimized && w.z > (m?.z || 0) ? w : m), null)
   const stageList = state.ui.stage ? state.windows.filter((w) => !w.minimized && !w.maximized && !w.full && w.id !== top?.id && state.space === null) : []
 
@@ -113,7 +114,7 @@ export default function Desktop({ visitors }) {
       <Wallpaper />
       <MenuBar visitors={visitors} activeApp={top?.app} />
 
-      <div className="desk-icons">
+      <div className="desk-icons" style={{ '--is': iconSize + 'px' }}>
         {lay.desk.map((id) => (
           <button
             key={id}
@@ -127,13 +128,13 @@ export default function Desktop({ visitors }) {
               if (e.key === ' ') { e.preventDefault(); ui({ quicklook: { title: APPS[id].title, kind: 'text', data: `${APPS[id].title}\n\nClick it to open.` } }) }
             }}
           >
-            <AppIcon id={id} size={54} />
+            <AppIcon id={id} size={iconSize} />
             <span>{id === 'resume' ? 'Resume.pdf' : APPS[id].title}</span>
           </button>
         ))}
         {state.showHidden && (
           <button className="desk-icon hidden-file" onClick={() => open('finder', { path: '.secrets' })}>
-            <AppIcon id="finder" size={54} />
+            <AppIcon id="finder" size={iconSize} />
             <span>.secrets</span>
           </button>
         )}

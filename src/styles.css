@@ -726,3 +726,6 @@ html:not(.custom-cursor) .sticky, html:not(.custom-cursor) .ds-top, html:not(.cu
 /* room for the label under tall bare icons (Guestbook note) */
 .desk-icon { gap: 9px; }
 .desk-icon[data-id='guestbook'] span { margin-top: 12px; }
+
+/* desktop icon size (Settings → Desktop & Dock → Icon size) */
+.desk-icons .desk-icon { width: calc(var(--is, 54px) + 38px); font-size: clamp(11px, calc(var(--is, 54px) * 0.22), 15px); }
