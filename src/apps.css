@@ -527,3 +527,11 @@
   .gb-wall { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; padding: 18px 12px; }
   .sticky { font-size: 13px; padding: 10px; }
 }
+/* Memory Cards: flip without 3D transforms (some phones render preserve-3d as a black screen) */
+.cg-card { transform-style: flat !important; transform: none !important; transition: none; perspective: none; }
+.cg-card > span { backface-visibility: visible !important; -webkit-backface-visibility: visible !important; }
+.cg-card .cg-face { transform: none !important; display: none; }
+.cg-card.up .cg-face, .cg-card.done .cg-face { display: grid; }
+.cg-card.up .cg-back, .cg-card.done .cg-back { display: none; }
+.cg-card.up { animation: cgpop .25s ease-out; }
+@keyframes cgpop { from { transform: scale(.9); } to { transform: scale(1); } }
