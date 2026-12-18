@@ -430,7 +430,8 @@ input, textarea, .md, pre, p { user-select: text; }
 .dw-rings { grid-column: 1; }
 .dw-ring-row { display: flex; gap: 6px; }
 .dw-ring { position: relative; width: 38px; height: 38px; display: grid; place-items: center; }
-.dw-ring svg { position: absolute; inset: 0; }
+.dw-ring .dw-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.dw-ring .dw-ico { position: relative; width: 40%; height: 40%; }
 .dw-track { fill: none; stroke: rgba(255,255,255,.16); stroke-width: 6; }
 .dw-arc { fill: none; stroke-width: 6; stroke-linecap: round; }
 .dw-big { display: block; margin-top: 10px; font-size: 18px; font-weight: 500; }

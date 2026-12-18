@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Briefcase, FolderOpen, Mail, Sparkles, ListChecks, Palette, Code2, Lightbulb, Sun, Play, Pause, SkipBack, SkipForward, X, Check, Plus } from 'lucide-react'
+import { Briefcase, FolderOpen, Mail, Sparkles, ListChecks, Target, Users, Lightbulb, Sun, Play, Pause, SkipBack, SkipForward, X, Check, Plus } from 'lucide-react'
 import { profile } from '../data/profile'
 import { useSystem } from '../system/store'
 import { layout, useLayout, WSPEC } from '../system/layout'
@@ -7,8 +7,8 @@ import { player, useMusic } from '../system/music'
 import { parseFrontmatter } from '../system/markdown'
 
 const RINGS = [
-  ['Focus', 92, '#ff375f', Palette],
-  ['Teamwork', 85, '#30d158', Code2],
+  ['Focus', 92, '#ff375f', Target],
+  ['Teamwork', 85, '#30d158', Users],
   ['Ideas', 98, '#0a84ff', Lightbulb],
   ['Coffee', 75, '#ffd60a', Sparkles],
 ]
@@ -21,11 +21,11 @@ function Ring({ label, pct, color, Icon }) {
   const c = 2 * Math.PI * r
   return (
     <div className="dw-ring" title={`${label} ${pct}%`}>
-      <svg viewBox="0 0 60 60">
+      <svg className="dw-svg" viewBox="0 0 60 60">
         <circle cx="30" cy="30" r={r} className="dw-track" />
         <circle cx="30" cy="30" r={r} className="dw-arc" style={{ stroke: color, strokeDasharray: `${(c * pct) / 100} ${c}` }} transform="rotate(-90 30 30)" />
       </svg>
-      <Icon size={17} style={{ color }} />
+      <Icon className="dw-ico" strokeWidth={2.2} style={{ color }} />
     </div>
   )
 }
