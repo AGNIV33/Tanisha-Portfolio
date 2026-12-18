@@ -42,6 +42,7 @@ function Row({ label, sub, children }) {
 }
 
 export default function SettingsApp({ win, sys }) {
+  const phone = typeof matchMedia !== 'undefined' && matchMedia('(max-width: 767px)').matches // hide Mac-only sections on phones
   const [tab, setTab] = useState(win.props?.tab || 'general')
   const [hist, setHist] = useState([])
   const [q, setQ] = useState('')
@@ -88,7 +89,7 @@ export default function SettingsApp({ win, sys }) {
           <span className="s-ic" style={{ background: '#34c759' }}><Briefcase size={13} /></span>
           <b>Open to work</b><i className="s-badge">1</i>
         </button>
-        {GROUPS.map((g, gi) => (
+        {GROUPS.map((g0) => g0.filter(([id]) => !(phone && (id === 'dock' || id === 'saver')))).filter((g) => g.length).map((g, gi) => (
           <div key={gi} className="s-section">
             {g.filter(([, n]) => match(n)).map(([id, name, I, c]) => (
               <button key={id} className={sidebarTab === id ? 'on' : ''} onClick={() => { setHist([]); setTab(id); setDet(true) }}>
@@ -253,7 +254,7 @@ export default function SettingsApp({ win, sys }) {
         {tab === 'general' && (
           <div className="s-group">
             <button className="s-link" onClick={() => go('about')}><span className="s-ic" style={{ background: '#8e8e93' }}><Info size={13} /></span><b>About</b><ChevronRight size={15} /></button>
-            <Row label="Custom cursor"><Toggle on={s.customCursor} onChange={(v) => set({ customCursor: v })} /></Row>
+            {!phone && <Row label="Custom cursor"><Toggle on={s.customCursor} onChange={(v) => set({ customCursor: v })} /></Row>}
             <Row label="Install as an app" sub="Use your browser's 'Install' or 'Add to Home Screen' option to keep this portfolio like a real app, even offline." />
             <Row label="Reset everything" sub="Restore default settings"><button className="btn" onClick={() => { localStorage.removeItem('tos.settings'); location.reload() }}>Reset</button></Row>
           </div>

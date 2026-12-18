@@ -502,14 +502,13 @@
 @media (max-width: 767px) {
   .settings, .s-main, .s-group { min-width: 0; max-width: 100%; }
   .s-main { padding: 14px 12px; overflow-x: hidden; }
-  .s-row { flex-wrap: wrap; gap: 8px; }
   .s-row input[type=range] { width: min(130px, 40vw); }
   .s-seg { flex-wrap: wrap; }
   .am-table { overflow-x: auto; }
   .am-table th, .am-table td { padding: 6px 8px; white-space: nowrap; }
   .am-foot { flex-wrap: wrap; gap: 8px; }
   .m-app .window-body { min-width: 0; }
-  .m-app button, .m-app .s-seg button, .m-app .toggle { min-height: 36px; }
+  .m-app button:not(.toggle):not(.s-head button) { min-height: 36px; }
 }
 
 .s-mback { display: none; }
@@ -535,3 +534,29 @@
 .cg-card.up .cg-back, .cg-card.done .cg-back { display: none; }
 .cg-card.up { animation: cgpop .25s ease-out; }
 @keyframes cgpop { from { transform: scale(.9); } to { transform: scale(1); } }
+
+@media (max-width: 767px) {
+  /* Settings on phone: one iOS nav row, proper switches, scrolling that works */
+  .settings .s-pane { min-height: 0; flex: 1; overflow: hidden; }
+  .settings .s-main { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; touch-action: pan-y; overscroll-behavior: contain; padding-bottom: 40px; }
+  .m-app .window-body { min-height: 0; overflow: hidden; }
+  .s-head { height: 44px; padding: 0 12px; display: flex; align-items: center; border-bottom: .5px solid var(--line); }
+  .s-head .s-mback { display: flex; align-items: center; flex: none; width: auto; height: auto; white-space: nowrap; gap: 0; color: var(--accent); font-size: 17px; padding: 0; }
+  .s-head { position: relative; }
+  .s-head > b { position: absolute; left: 90px; right: 90px; text-align: center; margin: 0; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+  .toggle { width: 51px; height: 31px; min-height: 0; flex: none; padding: 0; }
+  .toggle i { top: 2px; left: 2px; width: 27px; height: 27px; }
+  .toggle.on i { transform: translateX(20px); }
+  .s-row { flex-wrap: nowrap; gap: 12px; }
+  .s-row > div:first-child { flex: 1; min-width: 0; }
+  .s-row > div:last-child { flex: none; max-width: 62%; }
+  .s-row:has(.s-seg), .s-row:has(.accents), .s-row:has(.seg) { flex-wrap: wrap; }
+  .s-row:has(.s-seg) > div:last-child, .s-row:has(.accents) > div:last-child, .s-row:has(.seg) > div:last-child { max-width: 100%; width: 100%; justify-content: flex-start; }
+  .s-seg { max-width: 100%; overflow-x: auto; }
+  .s-seg button { white-space: nowrap; min-height: 34px; }
+  .s-row input[type=range] { width: 100%; min-width: 120px; }
+}
+@media (max-width: 767px) {
+  .m-app .accents button, .m-app .pt-colors button, .m-app .gb-colors button { min-height: 0; flex: none; }
+  .accents button { width: 28px; height: 28px; border-radius: 50%; }
+}

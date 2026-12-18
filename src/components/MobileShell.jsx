@@ -1,5 +1,6 @@
 import { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Wifi, WifiOff, BatteryMedium, ChevronLeft, Share, Mic, BriefcaseBusiness, Search } from 'lucide-react'
+import AppBoundary from './AppBoundary'
 import Wallpaper from './Wallpaper'
 import AppIcon from './AppIcon'
 import QuickLook from './QuickLook'
@@ -29,11 +30,11 @@ export default function MobileShell({ visitors }) {
   useLayoutEffect(() => {
     const el = pagesRef.current
     if (!el) return
-    const ro = new ResizeObserver(() => setH(el.clientHeight))
-    ro.observe(el)
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => setH(el.clientHeight)) : null
+    ro?.observe(el)
     setH(el.clientHeight)
     el.scrollLeft = el.clientWidth // start on Home, Today is one swipe to the left
-    return () => ro.disconnect()
+    return () => ro?.disconnect()
   }, [])
   const rows1 = Math.max(1, Math.floor((H - HERO_H - 24) / ROW_H))
   const rowsN = Math.max(1, Math.floor((H - 24) / ROW_H))
@@ -132,9 +133,11 @@ export default function MobileShell({ visitors }) {
             <button onClick={async () => toast('Link copied 🔗', await shareLink(top.props?.path === 'Projects' ? 'projects' : top.app), { silent: true, app: 'safari' })} aria-label="Share"><Share size={17} /></button>
           </div>
           <div className="window-body">
-            <Suspense fallback={<div className="app-loading"><div className="spinner" /></div>}>
-              {Comp && <Comp win={top} sys={sys} />}
-            </Suspense>
+            <AppBoundary key={top.id}>
+              <Suspense fallback={<div className="app-loading"><div className="spinner" /></div>}>
+                {Comp && <Comp win={top} sys={sys} />}
+              </Suspense>
+            </AppBoundary>
           </div>
           <div className="m-home-bar" onClick={() => dispatch({ type: 'close', id: top.id })} />
         </div>

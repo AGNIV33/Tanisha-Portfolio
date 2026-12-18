@@ -1,3 +1,4 @@
+import AppBoundary from './AppBoundary'
 import { memo, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { genie, dockTargetRect, prewarm } from '../system/genie'
 import { Share } from 'lucide-react'
@@ -184,7 +185,7 @@ function Window({ win, focused, stageIdx = -1 }) {
         </button>
       </div>
       <div className="window-body">
-        <Suspense fallback={<Spinner />}>{Comp && <Comp win={win} sys={sys} />}</Suspense>
+        <AppBoundary><Suspense fallback={<Spinner />}>{Comp && <Comp win={win} sys={sys} />}</Suspense></AppBoundary>
       </div>
       {!win.maximized && !win.full && !staged && (
         <>

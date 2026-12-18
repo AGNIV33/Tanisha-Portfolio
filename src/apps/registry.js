@@ -35,7 +35,8 @@ const lazyCache = {}
 export function getComponent(id) {
   const app = APPS[id]
   if (!app?.load) return null
-  return (lazyCache[id] ||= lazy(app.load))
+  // retry once if the chunk fails to load (flaky phone network, or a stale cache after a new deploy)
+  return (lazyCache[id] ||= lazy(() => app.load().catch(() => new Promise((r) => setTimeout(r, 600)).then(() => app.load()))))
 }
 
 export const DOCK_APPS = ['finder', 'about', 'projects', 'safari', 'assistant', 'mail', 'calendar', 'photos', 'music', 'store', 'notes', 'settings']
