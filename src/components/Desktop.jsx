@@ -96,7 +96,7 @@ export default function Desktop({ visitors }) {
     [state.ui.stage ? 'Turn Stage Manager Off' : 'Turn Stage Manager On', () => ui({ stage: !state.ui.stage })],
     ['Reset Icon Positions', () => savePos({})],
     ['New Sticky Note', () => layout.addSticky({ x: 360 + Math.random() * 120, y: 120 + Math.random() * 80 })],
-    ...layout.WIDGETS.filter((w) => lay.widgets[w].hidden).map((w) => [`Add Widget: ${{ rings: 'Activity Rings', cal: 'Calendar', tiles: 'Shortcuts', rem: 'Reminders' }[w]}`, () => layout.showWidget(w)]),
+    ['Edit Widgets…', () => window.dispatchEvent(new Event('tos:widget-gallery'))],
     ['Reset Desktop Layout', () => { savePos({}); layout.reset() }],
     ['Recruiter Mode', () => ui({ recruiter: true })],
     ['Show Widgets', () => ui({ widgets: true })],
