@@ -1,0 +1,72 @@
+# TanishaOS: Tanisha Somani's macOS-style portfolio
+
+A portfolio that looks and works like a Mac desktop in the browser. React + Vite, no backend required.
+A macOS-inspired fan design, not affiliated with Apple.
+
+## Run it
+
+```
+npm install
+npm run dev        # http://localhost:5173
+npm run build      # production build in /dist
+```
+
+Tip: `http://localhost:5173/?skipboot` skips the startup animation while you edit.
+
+## Change the details (one file)
+
+Everything about Tanisha lives in **`src/data/profile.js`**: name, role, about text, skills, education,
+experience, projects, certificates, availability, photos, songs, failed projects. Edit it and every app,
+the AI assistant and Recruiter Mode update.
+
+- Photo: put `tanisha.jpg` in `public/` and set `avatar: '/tanisha.jpg'`
+- Resume PDF: put it in `public/` and set `resumePdf`
+- Certificates: images in `public/certificates/`, set each `image`
+- Photography: images in `public/photos/`, set each `src`
+- Music: MP3s in `public/music/`, set each song's `src` (songs without one play a built-in synth tune)
+- Blog posts: add a `.md` file to `src/content/posts/` (title/date/tags at the top, see the examples)
+
+## Optional keys (add in Vercel → Settings → Environment Variables)
+
+See `.env.example`. Without keys everything still works with local fallbacks.
+
+| Feature | Keys | Without it |
+|---|---|---|
+| Guestbook + visitor counter | `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_API_KEY` (free Firestore) | notes saved in the visitor's browser, counter estimated |
+| Mail contact form | `VITE_CONTACT_ENDPOINT` (e.g. a Formspree URL) | opens the visitor's email app |
+| AI assistant | `AI_GATEWAY_API_KEY` (Vercel AI Gateway), optional `AI_MODEL` | answers from the profile file offline |
+
+Firestore rules for the guestbook (Firebase console → Firestore → Rules):
+
+```
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    match /guestbook/{id} { allow read: if true; allow create: if request.resource.data.message.size() <= 280; }
+    match /stats/visitors { allow read, write: if true; }
+  }
+}
+```
+
+## Deploy to Vercel (free)
+
+Push this folder to GitHub, import it in Vercel (framework: Vite), deploy. `/api/chat.js` becomes the AI endpoint automatically.
+
+## Hidden things
+
+- Konami code on the desktop: ↑ ↑ ↓ ↓ ← → ← → B A
+- Ctrl/⌘ + Shift + . shows the hidden `.secrets` folder
+- `DO_NOT_OPEN.exe` in the Bin, or Shut Down from the T menu
+- Terminal: try `sudo hire tanisha`
+- Share button on every window copies a direct link, e.g. `/?app=projects`
+
+## Wallpaper photo credits
+
+The photo wallpapers in `public/wallpapers/` come from Wikimedia Commons and are free to use with credit (the same list shows under Settings → Wallpaper):
+
+- Golden Gate: Brocken Inaglory, CC BY-SA 3.0
+- Yosemite Valley, Half Dome, Big Sur: David Iliff (Diliff), CC BY-SA 3.0
+- Moraine Lake: Gorgo, public domain
+- Himalaya (Chola Mountain Lake, Nepal): Vyacheslav Argenberg, CC BY 4.0
+
+They were cropped to 16:10 and converted to WebP.

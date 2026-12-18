@@ -1,0 +1,244 @@
+import { useEffect, useState } from 'react'
+import { Wifi, Bluetooth, Palette, Image, SunMedium, Volume2, AppWindow, Timer, Info, MousePointer2, Search, ChevronLeft, ChevronRight, Globe, Zap, Settings as Cog, Briefcase } from 'lucide-react'
+import { WALLPAPERS, LIVE, livePhase } from '../system/wallpapers'
+import { profile } from '../data/profile'
+
+const GROUPS = [
+  [
+    ['wifi', 'Wi-Fi', Wifi, '#007aff'],
+    ['bluetooth', 'Bluetooth', Bluetooth, '#0a84ff'],
+    ['network', 'Network', Globe, '#0a84ff'],
+    ['energy', 'Energy', Zap, '#30b94d'],
+  ],
+  [
+    ['general', 'General', Cog, '#8e8e93'],
+    ['appearance', 'Appearance', Palette, '#1c1c1e'],
+    ['wallpaper', 'Wallpaper', Image, '#34aadc'],
+    ['display', 'Displays', SunMedium, '#007aff'],
+    ['sound', 'Sound', Volume2, '#ff2d55'],
+    ['dock', 'Desktop & Dock', AppWindow, '#1c1c1e'],
+    ['saver', 'Screen Saver', Timer, '#5ac8fa'],
+  ],
+]
+const TABS = [...GROUPS.flat(), ['about', 'About', Info, '#8e8e93']]
+const ACCENTS = ['#007aff', '#af52de', '#ff2d55', '#ff3b30', '#ff9500', '#ffcc00', '#34c759', '#8e8e93']
+
+function Toggle({ on, onChange }) {
+  return <button className={'toggle' + (on ? ' on' : '')} onClick={() => onChange(!on)} role="switch" aria-checked={on}><i /></button>
+}
+function Row({ label, sub, children }) {
+  return (
+    <div className="s-row">
+      <div><b>{label}</b>{sub && <small>{sub}</small>}</div>
+      <div>{children}</div>
+    </div>
+  )
+}
+
+export default function SettingsApp({ win, sys }) {
+  const [tab, setTab] = useState(win.props?.tab || 'general')
+  const [hist, setHist] = useState([])
+  const [q, setQ] = useState('')
+  const go = (t) => { setHist((h) => [...h, tab]); setTab(t) }
+  const s = sys.state.settings
+  const set = sys.setSetting
+  useEffect(() => {
+    if (win.props?.tab) setTab(win.props.tab)
+  }, [win.nonce, win.props?.tab])
+
+  const upload = (e) => {
+    const f = e.target.files?.[0]
+    if (!f) return
+    const r = new FileReader()
+    r.onload = () => {
+      try {
+        localStorage.setItem('tos.customWallpaper', r.result)
+        set({ wallpaper: 'custom:' + Date.now() })
+      } catch {
+        sys.toast('Wallpaper', 'That image is too large to save. Try one under 3 MB.', { app: 'settings' })
+      }
+    }
+    r.readAsDataURL(f)
+  }
+
+  const cur = TABS.find((t) => t[0] === tab) || TABS[0]
+  const label = cur[1]
+
+  const back = () => setHist((h) => { if (!h.length) return h; setTab(h[h.length - 1]); return h.slice(0, -1) })
+  const sidebarTab = tab === 'about' ? 'general' : tab
+  const match = (n) => n.toLowerCase().includes(q.toLowerCase())
+
+  return (
+    <div className="settings">
+      <aside className="s-side">
+        <label className="s-search"><Search size={13} /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" /></label>
+        <button className="s-user" onClick={() => go('about')}>
+          <div className="s-avatar">{profile.firstName[0]}</div>
+          <div><b>{profile.name}</b><small>Portfolio Account</small></div>
+        </button>
+        <button className="s-user s-hire" onClick={() => sys.open('calendar')}>
+          <span className="s-ic" style={{ background: '#34c759' }}><Briefcase size={13} /></span>
+          <b>Open to work</b><i className="s-badge">1</i>
+        </button>
+        {GROUPS.map((g, gi) => (
+          <div key={gi} className="s-section">
+            {g.filter(([, n]) => match(n)).map(([id, name, I, c]) => (
+              <button key={id} className={sidebarTab === id ? 'on' : ''} onClick={() => { setHist([]); setTab(id) }}>
+                <span className="s-ic" style={{ background: c }}><I size={13} /></span>
+                {name}
+              </button>
+            ))}
+          </div>
+        ))}
+      </aside>
+      <section className="s-pane">
+        <header className="s-head">
+          <button onClick={back} disabled={!hist.length} aria-label="Back"><ChevronLeft size={16} /></button>
+          <button disabled aria-label="Forward"><ChevronRight size={16} /></button>
+          <b>{label}</b>
+        </header>
+        <div className="s-main scroll">
+
+        {tab === 'wifi' && (
+          <div className="s-group">
+            <Row label="Wi-Fi" sub={s.wifi ? 'Connected' : 'Off'}><Toggle on={s.wifi} onChange={(v) => set({ wifi: v })} /></Row>
+            {s.wifi && ['TanishaNet 5G ✓', 'Coffee Shop Free WiFi', 'FBI Surveillance Van #3', 'Pretty Fly for a WiFi', 'Hire Tanisha'].map((n, i) => (
+              <Row key={n} label={n} sub={i === 0 ? 'Connected · Secure' : 'Secured'}><span className="s-bars">{'▂▄▆█'.slice(0, 4 - (i % 3))}</span></Row>
+            ))}
+          </div>
+        )}
+
+        {tab === 'bluetooth' && (
+          <div className="s-group">
+            <Row label="Bluetooth" sub={s.bluetooth ? 'Discoverable as "Tanisha’s Portfolio"' : 'Off'}><Toggle on={s.bluetooth} onChange={(v) => set({ bluetooth: v })} /></Row>
+            {s.bluetooth && [['AirPods of Productivity', 'Connected'], ['Magic Keyboard of Ideas', 'Connected'], ['Smart Coffee Mug', 'Not Connected']].map(([n, st]) => (
+              <Row key={n} label={n} sub={st}><span className="s-muted">{st === 'Connected' ? '🔋 92%' : ''}</span></Row>
+            ))}
+          </div>
+        )}
+
+        {tab === 'appearance' && (
+          <div className="s-group">
+            <Row label="Appearance">
+              <div className="seg big">
+                {['light', 'dark', 'auto'].map((t) => (
+                  <button key={t} className={s.theme === t ? 'on' : ''} onClick={() => set({ theme: t })}>{t[0].toUpperCase() + t.slice(1)}</button>
+                ))}
+              </div>
+            </Row>
+            <Row label="Accent colour">
+              <div className="accents">
+                {ACCENTS.map((c) => <button key={c} style={{ background: c }} className={s.accent === c ? 'on' : ''} onClick={() => set({ accent: c })} aria-label={c} />)}
+              </div>
+            </Row>
+          </div>
+        )}
+
+        {tab === 'wallpaper' && (
+          <>
+            <div className="s-group"><Row label="Dynamic photos" sub="Photo wallpapers slowly shift from morning to night with the clock"><Toggle on={s.dynamicWp} onChange={(v) => set({ dynamicWp: v })} /></Row></div>
+            <p className="s-muted">“Live” changes with the time of day (right now it's <b>{livePhase()}</b>).</p>
+            <div className="wp-grid">
+              {WALLPAPERS.map((w) => (
+                <button key={w.id} className={'wp-thumb' + (s.wallpaper === w.id ? ' on' : '')} onClick={() => set({ wallpaper: w.id })}>
+                  <span style={w.thumb ? { backgroundImage: `url(${w.thumb})`, backgroundSize: 'cover', backgroundPosition: 'center' } : { background: w.css || LIVE[livePhase()].sky }} />
+                  {w.name}
+                </button>
+              ))}
+              <label className="wp-thumb upload">
+                <span>＋</span>
+                Your own photo
+                <input type="file" accept="image/*" onChange={upload} hidden />
+              </label>
+            </div>
+            <p className="s-muted wp-credits">Photos from Wikimedia Commons, free to use: {WALLPAPERS.filter((w) => w.credit).map((w) => `${w.name} by ${w.credit}`).join('; ')}.</p>
+          </>
+        )}
+
+        {tab === 'display' && (
+          <div className="s-group">
+            <Row label="Brightness" sub={s.brightness + '%'}><input type="range" min="20" max="100" value={s.brightness} onChange={(e) => set({ brightness: +e.target.value })} /></Row>
+            <Row label="Night Shift" sub="Warmer colours, easier on the eyes"><Toggle on={s.nightShift} onChange={(v) => set({ nightShift: v })} /></Row>
+          </div>
+        )}
+
+        {tab === 'sound' && (
+          <div className="s-group">
+            <Row label="Output volume" sub={s.muted ? 'Muted' : s.volume + '%'}><input type="range" min="0" max="100" value={s.volume} onChange={(e) => set({ volume: +e.target.value, muted: false })} /></Row>
+            <Row label="Mute all sounds"><Toggle on={s.muted} onChange={(v) => set({ muted: v })} /></Row>
+            <Row label="Click sounds" sub="A soft tick when you click things"><Toggle on={s.clickSounds} onChange={(v) => set({ clickSounds: v })} /></Row>
+          </div>
+        )}
+
+        {tab === 'dock' && (
+          <div className="s-group">
+            <Row label="Dock size" sub={s.dockSize + 'px'}><input type="range" min="38" max="68" value={s.dockSize} onChange={(e) => set({ dockSize: +e.target.value })} /></Row>
+            <Row label="Magnification"><Toggle on={s.dockMagnify} onChange={(v) => set({ dockMagnify: v })} /></Row>
+            <Row label="Show hidden files" sub="Shortcut: Ctrl/⌘ + Shift + ."><Toggle on={sys.state.showHidden} onChange={(v) => sys.dispatch({ type: 'hidden', value: v })} /></Row>
+          </div>
+        )}
+
+        {tab === 'saver' && (
+          <div className="s-group">
+            <Row label="Start screen saver after 1 minute idle"><Toggle on={s.screensaver} onChange={(v) => set({ screensaver: v })} /></Row>
+            <Row label="Preview"><button className="btn" onClick={() => window.dispatchEvent(new Event('tos:screensaver'))}>Start now</button></Row>
+          </div>
+        )}
+
+        {tab === 'network' && (
+          <div className="s-group">
+            <Row label="Wi-Fi" sub={s.wifi ? 'Connected' : 'Off'}><span className="s-muted">{s.wifi ? 'TanishaNet 5G' : '—'}</span></Row>
+            <Row label="Firewall" sub="Only friendly visitors allowed"><span className="s-muted">Active</span></Row>
+            <Row label="IP address"><span className="s-muted">127.0.0.1 (home sweet home)</span></Row>
+          </div>
+        )}
+
+        {tab === 'energy' && (
+          <div className="s-group">
+            <Row label="Battery" sub="Powered by caffeine"><span className="s-muted">100%</span></Row>
+            <Row label="Low Power Mode" sub="Slower animations, more naps"><Toggle on={false} onChange={() => {}} /></Row>
+          </div>
+        )}
+
+        {tab === 'general' && (
+          <div className="s-group">
+            <button className="s-link" onClick={() => go('about')}><span className="s-ic" style={{ background: '#8e8e93' }}><Info size={13} /></span><b>About</b><ChevronRight size={15} /></button>
+            <Row label="Custom cursor"><Toggle on={s.customCursor} onChange={(v) => set({ customCursor: v })} /></Row>
+            <Row label="Install as an app" sub="Use your browser's 'Install' or 'Add to Home Screen' option to keep this portfolio like a real app, even offline." />
+            <Row label="Reset everything" sub="Restore default settings"><button className="btn" onClick={() => { localStorage.removeItem('tos.settings'); location.reload() }}>Reset</button></Row>
+          </div>
+        )}
+
+        {tab === 'about' && (
+          <div className="s-about">
+            <div className="s-about-hero">
+              <div className="s-about-logo">T</div>
+              <h3>{profile.name}</h3>
+              <p className="s-muted">{profile.role}</p>
+            </div>
+            <h4>Device</h4>
+            <div className="s-group">
+              <Row label="Name">{profile.name}'s Portfolio</Row>
+              <Row label="Chip">Creativity M3 Max</Row>
+              <Row label="Memory">∞ GB curiosity</Row>
+              <Row label="Location">{profile.location}</Row>
+            </div>
+            <h4>macOS</h4>
+            <div className="s-group">
+              <Row label="TanishaOS Golden Gate" sub="Fan-made · not affiliated with Apple Inc.">Version 27.3 (26C60)</Row>
+            </div>
+            <h4>Displays</h4>
+            <div className="s-group">
+              <Row label="Your screen">{window.innerWidth} × {window.innerHeight}</Row>
+            </div>
+            <h4>Storage</h4>
+            <div className="s-group">
+              <Row label="Big Ideas HD">82.76 GB available of 994.66 GB</Row>
+            </div>
+          </div>
+        )}
+        </div>
+      </section>
+    </div>
+  )
+}

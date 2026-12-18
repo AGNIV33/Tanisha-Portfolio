@@ -1,0 +1,147 @@
+import { useEffect, useState } from 'react'
+import { Power } from 'lucide-react'
+import { getAudioContext, sounds } from '../system/sounds'
+import Lock from './Lock'
+
+const GREETINGS = ['hello', 'bonjour', 'hola', 'ciao', 'hallo']
+
+// One continuous hand-drawn stroke spelling "hello" (original path, drawn like handwriting)
+const HELLO_PATH =
+  'M40 150 C 62 128, 96 70, 96 40 C 96 16, 72 18, 68 46 C 63 80, 62 122, 60 162 ' +
+  'C 68 124, 90 104, 106 110 C 121 116, 114 146, 118 160 C 128 160, 150 148, 166 134 ' +
+  'C 180 122, 172 102, 156 108 C 138 116, 140 152, 158 160 C 174 166, 196 152, 210 136 ' +
+  'C 230 110, 252 70, 248 40 C 245 15, 224 20, 224 52 C 224 92, 228 140, 240 158 C 248 168, 266 160, 280 140 ' +
+  'C 300 110, 320 70, 316 40 C 313 15, 292 20, 292 52 C 292 92, 296 140, 308 158 C 316 168, 334 160, 346 140 ' +
+  'C 352 124, 368 106, 388 110 C 412 115, 410 160, 384 162 C 360 164, 356 128, 376 113 C 392 102, 414 110, 440 100'
+
+function Logo({ size = 80 }) {
+  return <img src="/logo.png" alt="" className="boot-mark" style={{ height: size }} draggable="false" />
+}
+
+export default function Boot({ quick, startOff, visitors, onDone }) {
+  const [stage, setStage] = useState(startOff ? 'power' : 'loading')
+  const [progress, setProgress] = useState(0)
+  const [word, setWord] = useState(0)
+
+  const [startedFromOff, setStartedFromOff] = useState(false)
+  const powerOn = () => {
+    if (stage !== 'power') return
+    sounds.startup()
+    setStartedFromOff(true)
+    setStage('loading')
+  }
+
+  useEffect(() => {
+    const onKey = () => powerOn()
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  })
+
+  useEffect(() => {
+    if (stage !== 'loading') return
+    let p = 0
+    const t = setInterval(() => {
+      p += Math.random() * (quick ? 22 : 9)
+      setProgress(Math.min(100, p))
+      if (p >= 100) {
+        clearInterval(t)
+        setTimeout(() => setStage(quick || startedFromOff ? 'login' : 'hello'), 350)
+      }
+    }, 90)
+    return () => clearInterval(t)
+  }, [stage, quick])
+
+  useEffect(() => {
+    if (stage !== 'hello') return
+    if (word >= GREETINGS.length) {
+      setStage('login')
+      return
+    }
+    const t = setTimeout(() => setWord((w) => w + 1), word === 0 ? 3900 : 2300)
+    return () => clearTimeout(t)
+  }, [stage, word])
+
+  // Startup chime: play now if the browser allows it, otherwise on the very first click/key/tap.
+  useEffect(() => {
+    if (quick || startOff) return
+    let played = false
+    const play = () => { if (!played) { played = true; sounds.startup() } }
+    const c = getAudioContext()
+    if (c && c.state === 'running') play()
+    else {
+      const evs = ['pointerdown', 'keydown', 'touchstart']
+      const once = () => { play(); evs.forEach((e) => window.removeEventListener(e, once)) }
+      evs.forEach((e) => window.addEventListener(e, once))
+      return () => evs.forEach((e) => window.removeEventListener(e, once))
+    }
+  }, [quick, startOff])
+
+  if (stage === 'power')
+    return (
+      <div className="boot boot-power" onClick={powerOn}>
+        <button className="power-btn" aria-label="Power on">
+          <Power size={34} />
+        </button>
+        <p>Click anywhere to power on</p>
+      </div>
+    )
+
+  if (stage === 'loading')
+    return (
+      <div className="boot boot-loading">
+        <Logo />
+        <div className="boot-bar">
+          <div style={{ width: progress + '%' }} />
+        </div>
+      </div>
+    )
+
+  if (stage === 'hello')
+    return (
+      <div className="boot boot-hello" onClick={() => setStage('login')}>
+        {word === 0 ? (
+          <svg key="hello" viewBox="0 0 480 200" className="hello-svg">
+            <defs>
+              <linearGradient id="hg" x1="0" x2="1">
+                <stop offset="0" stopColor="#5ac8fa" />
+                <stop offset="0.35" stopColor="#af52de" />
+                <stop offset="0.65" stopColor="#ff2d55" />
+                <stop offset="1" stopColor="#ff9500" />
+              </linearGradient>
+              <filter id="hglow"><feGaussianBlur stdDeviation="4" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
+            </defs>
+            <path d={HELLO_PATH} pathLength="1" className="hello-path" filter="url(#hglow)" />
+          </svg>
+        ) : (
+          <svg key={word} viewBox="130 40 540 220" className="hello-svg word">
+            <defs>
+              <linearGradient id="hg2" x1="0" x2="1">
+                <stop offset="0" stopColor="#5ac8fa" />
+                <stop offset="0.35" stopColor="#af52de" />
+                <stop offset="0.65" stopColor="#ff2d55" />
+                <stop offset="1" stopColor="#ff9500" />
+              </linearGradient>
+            </defs>
+            <text x="400" y="200" textAnchor="middle" className="hello-word">{GREETINGS[word]}</text>
+          </svg>
+        )}
+        <button className="boot-skip" onClick={() => setStage('login')}>
+          Skip
+        </button>
+      </div>
+    )
+
+  if (stage === 'sleep')
+    return <div className="boot boot-sleep" onClick={() => setStage('login')} onKeyDown={() => setStage('login')} tabIndex={0} autoFocus />
+
+  // lock screen
+  return (
+    <Lock
+      visitors={visitors}
+      onUnlock={onDone}
+      onSleep={() => setStage('sleep')}
+      onRestart={() => { sessionStorage.removeItem('tos.booted'); location.reload() }}
+      onShutDown={() => { setProgress(0); setWord(0); setStage('power') }}
+    />
+  )
+}
