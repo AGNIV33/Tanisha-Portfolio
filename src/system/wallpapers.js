@@ -2,7 +2,7 @@
 export const WALLPAPERS = [
   { id: 'live', name: 'Live (time of day)', css: null },
   // Photos: free to use (Wikimedia Commons, licences in the credits list below).
-  { id: 'sierra-sunset', name: 'Mountain Sunset', img: '/wallpapers/sierra-sunset.webp', thumb: '/wallpapers/sierra-sunset-thumb.webp' },
+  { id: 'sierra-sunset', noTint: true, name: 'Mountain Sunset', img: '/wallpapers/sierra-sunset.webp', thumb: '/wallpapers/sierra-sunset-thumb.webp' },
   { id: 'golden-gate', name: 'Golden Gate', img: '/wallpapers/golden-gate.webp', thumb: '/wallpapers/golden-gate-thumb.webp', credit: 'Brocken Inaglory · CC BY-SA 3.0' },
   { id: 'yosemite', name: 'Yosemite Valley', img: '/wallpapers/yosemite.webp', thumb: '/wallpapers/yosemite-thumb.webp', credit: 'David Iliff (Diliff) · CC BY-SA 3.0' },
   { id: 'half-dome', name: 'Half Dome', img: '/wallpapers/half-dome.webp', thumb: '/wallpapers/half-dome-thumb.webp', credit: 'David Iliff (Diliff) · CC BY-SA 3.0' },

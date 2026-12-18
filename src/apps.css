@@ -193,7 +193,7 @@
 .cal-day span { width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; }
 .cal-day.today span { background: #ff3b30; color: #fff; font-weight: 700; }
 .cal-day.sel { background: color-mix(in srgb, var(--accent) 12%, transparent); }
-.cal-day.past { opacity: .4; }
+.cal-day.past { opacity: .62; }
 .free { font-style: normal; font-size: 10px; padding: 1px 6px; border-radius: 4px; background: color-mix(in srgb, #34c759 22%, transparent); color: #1e8c3e; align-self: stretch; text-align: left; }
 [data-theme='dark'] .free { color: #5ee08a; }
 .cal-side { width: 250px; flex-shrink: 0; border-left: .5px solid var(--line); padding: 16px; display: flex; flex-direction: column; gap: 8px; overflow: auto; }

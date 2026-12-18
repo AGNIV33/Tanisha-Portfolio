@@ -82,7 +82,7 @@ function Tint() {
     return () => clearInterval(t)
   }, [])
   // [hour, colour, opacity]: values between the points are blended smoothly by the CSS transition.
-  const stops = [[0, '#0a1233', 0.55], [5, '#1a2150', 0.45], [6.5, '#ff9a6b', 0.22], [9, '#ffd9a8', 0.06], [12, '#ffffff', 0], [16, '#ffe2b0', 0.06], [18, '#ff7a45', 0.26], [19.5, '#5a2a6a', 0.38], [21, '#0a1233', 0.5], [24, '#0a1233', 0.55]]
+  const stops = [[0, '#0a1233', 0.28], [5, '#1a2150', 0.22], [6.5, '#ff9a6b', 0.1], [9, '#ffd9a8', 0.03], [12, '#ffffff', 0], [16, '#ffe2b0', 0.03], [18, '#ff7a45', 0.1], [19.5, '#5a2a6a', 0.14], [21, '#0a1233', 0.24], [24, '#0a1233', 0.28]]
   let i = stops.findIndex((x) => x[0] > h)
   if (i < 1) i = 1
   const [h0, c0, o0] = stops[i - 1]
@@ -103,7 +103,7 @@ function Wallpaper() {
     return (
       <div className="wallpaper" style={{ background: `#222 url(${wp.thumb}) center / cover` }}>
         <img className="wp-photo" src={wp.img} alt="" decoding="async" onLoad={(e) => e.currentTarget.classList.add('ready')} />
-        {state.settings.dynamicWp && <Tint />}
+        {state.settings.dynamicWp && !wp.noTint && <Tint />}
       </div>
     )
   return <div className="wallpaper" style={{ background: wp.css }} />
