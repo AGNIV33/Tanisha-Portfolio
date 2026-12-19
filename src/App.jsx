@@ -5,6 +5,7 @@ import MobileShell from './components/MobileShell'
 import Toasts from './components/Toasts'
 import ScreenSaver from './components/ScreenSaver'
 import Lock from './components/Lock'
+import SiriOrb from './components/SiriOrb'
 import { useSystem } from './system/store'
 import { sounds } from './system/sounds'
 import { countVisit, logEvent } from './system/backend'
@@ -231,6 +232,7 @@ export default function App() {
         />
       )}
       <Toasts />
+      {phase === 'desktop' && !locked && !state.ui.recruiter && <SiriOrb phone={isMobile} />}
       <Suspense fallback={null}>
         {state.ui.spotlight && <Spotlight />}
         {state.ui.recruiter && <Recruiter onClose={() => ui({ recruiter: false })} />}

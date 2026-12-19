@@ -5,6 +5,7 @@ import { useSystem } from '../system/store'
 import { listenOnce, voiceSupported } from '../system/voice'
 import { profile as p } from '../data/profile'
 import { answer as think, suggestions } from '../system/brain'
+import { localCommand, runAction } from '../system/osActions'
 
 // Answers come from the portfolio content. First /api/assistant is asked (Gemini free tier, key stays
 // on the server, grounded in the same content); if it is missing, busy, out of quota or slow, the
@@ -17,7 +18,9 @@ async function askAI(q) {
     const r = await fetch('/api/assistant', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q }), signal: ctrl.signal })
     if (!r.ok) return null
     const j = await r.json()
-    return typeof j?.text === 'string' && j.text.trim() ? j.text.replace(/\*/g, '').trim() : null
+    const text = typeof j?.text === 'string' ? j.text.replace(/\*/g, '').trim() : ''
+    const actions = Array.isArray(j?.actions) ? j.actions : []
+    return text || actions.length ? { text, actions } : null
   } catch {
     return null
   } finally {
@@ -28,7 +31,8 @@ async function askAI(q) {
 const rich = (text) => text.split(/(\*\*[^*]+\*\*)/g).map((x, i) => (x.startsWith('**') ? <b key={i}>{x.slice(2, -2)}</b> : x))
 
 export default function Assistant({ win }) {
-  const { open, toast } = useSystem()
+  const sys = useSystem()
+  const { open, toast } = sys
   const [more, setMore] = useState(false)
   const [listening, setListening] = useState(false)
   const [msgs, setMsgs] = useState([{ role: 'assistant', content: `Hi! I'm ${p.firstName}'s assistant ✨ Ask me anything about her. I answer only from what's on this portfolio, and I'll tell you when I don't know.` }])
@@ -48,12 +52,26 @@ export default function Assistant({ win }) {
     const next = [...msgs, { role: 'user', content: q }]
     setMsgs(next)
     setBusy(true)
+    // 1. A clear command ("open projects", "brightness kam karo") runs right away, no AI needed.
+    const cmd = localCommand(q)
+    if (cmd) {
+      await new Promise((res) => setTimeout(res, 200))
+      const r = runAction(sys, cmd.name, cmd.args)
+      setMsgs((m) => [...m, { role: 'assistant', content: r.message, ai: true }])
+      return setBusy(false)
+    }
+    // 2. Gemini (free tier, through our server). It may also ask to do things on the site.
     const local = think(q)
     const ai = await askAI(q)
     if (!ai) await new Promise((res) => setTimeout(res, 250 + Math.random() * 250)) // feels like Siri thinking
-    // Shortcut cards (open Projects, Mail…) come from the local match when it is sure of the topic.
-    const cards = ai ? (local.confident ? local.cards : []) : local.cards
-    setMsgs((m) => [...m, { role: 'assistant', content: ai || local.text, cards, ai: Boolean(ai) }])
+    let content = ai?.text || ''
+    if (ai?.actions?.length) {
+      const done = ai.actions.map((a) => runAction(sys, a.name, a.args).message)
+      content = content || done.join(' ')
+    }
+    // 3. Otherwise the built-in assistant answers. Shortcut cards come from it when it is sure of the topic.
+    const cards = ai ? (local.confident && !ai.actions?.length ? local.cards : []) : local.cards
+    setMsgs((m) => [...m, { role: 'assistant', content: content || local.text, cards, ai: Boolean(content) }])
     setBusy(false)
   }
 

@@ -1,0 +1,150 @@
+/* Siri-style orb: a dark glass sphere with soft colour blobs that drift inside it.
+   --lvl (0..1) is set from JS: the voice level while it speaks, the mic level while it listens. */
+.siri-orb {
+  position: fixed;
+  right: 14px;
+  bottom: 14px;
+  z-index: 9000;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  pointer-events: none;
+}
+.siri-orb > * { pointer-events: auto; }
+
+.siri-ball {
+  --lvl: 0;
+  --size: 42px;
+  --c1: #ff4fd8;
+  --c2: #7b5cff;
+  --c3: #22b8ff;
+  --spin: 9s;
+  position: relative;
+  width: var(--size);
+  height: var(--size);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  cursor: pointer;
+  background: radial-gradient(circle at 50% 55%, #10101e 0 45%, #05050c 100%);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.14) inset,
+    0 6px 18px rgba(0, 0, 0, 0.35),
+    0 0 calc(10px + var(--lvl) * 26px) color-mix(in srgb, var(--c2) 70%, transparent);
+  transform: scale(calc(1 + var(--lvl) * 0.22));
+  transition: transform 90ms ease-out, box-shadow 160ms ease-out, opacity 0.3s;
+  isolation: isolate;
+  -webkit-tap-highlight-color: transparent;
+}
+.siri-ball:not(.big)[data-state='idle'] { opacity: 0.86; }
+.siri-ball:hover { opacity: 1; }
+.siri-ball:focus-visible { outline: 2px solid var(--c3); outline-offset: 3px; }
+
+.siri-ball i {
+  position: absolute;
+  inset: -18%;
+  border-radius: 50%;
+  mix-blend-mode: screen;
+  filter: blur(calc(var(--size) * 0.07));
+  animation: siri-spin var(--spin) linear infinite;
+  opacity: 0.95;
+}
+.siri-ball i:nth-child(1) { background: radial-gradient(circle at 32% 36%, var(--c1) 0 12%, transparent 40%); }
+.siri-ball i:nth-child(2) { background: radial-gradient(circle at 68% 42%, var(--c2) 0 14%, transparent 44%); animation-duration: calc(var(--spin) * 1.4); animation-direction: reverse; }
+.siri-ball i:nth-child(3) { background: radial-gradient(circle at 50% 70%, var(--c3) 0 12%, transparent 40%); animation-duration: calc(var(--spin) * 0.8); }
+/* glass highlight and rim */
+.siri-ball b {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 24%, rgba(255, 255, 255, 0.55) 0 7%, rgba(255, 255, 255, 0) 26%),
+    radial-gradient(circle at 50% 50%, transparent 58%, rgba(255, 255, 255, 0.16) 70%, transparent 72%);
+  z-index: 2;
+}
+.siri-ear {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #30d158;
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.5);
+  z-index: 3;
+}
+@keyframes siri-spin {
+  from { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(180deg) scale(calc(1.08 + var(--lvl) * 0.25)); }
+  to { transform: rotate(360deg) scale(1); }
+}
+
+/* States */
+.siri-ball[data-state='connecting'] { --spin: 2.6s; }
+.siri-ball[data-state='listening'] { --c1: #3df5c8; --c2: #18b6ff; --c3: #7cff6b; --spin: 5s; }
+.siri-ball[data-state='speaking'] { --c1: #ff3fb4; --c2: #8a4dff; --c3: #ff9a3d; --spin: 3.4s; }
+.siri-ball[data-state='muted'] { --c1: #8e8e93; --c2: #636366; --c3: #aeaeb2; --spin: 14s; }
+
+/* The card that opens from the corner */
+.siri-card {
+  width: min(320px, calc(100vw - 28px));
+  padding: 14px;
+  border-radius: 22px;
+  color: #fff;
+  background: rgba(28, 28, 36, 0.62);
+  backdrop-filter: blur(26px) saturate(170%);
+  -webkit-backdrop-filter: blur(26px) saturate(170%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+  animation: siri-in 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  transform-origin: bottom right;
+}
+@keyframes siri-in { from { opacity: 0; transform: scale(0.85) translateY(8px); } }
+.siri-top { display: flex; align-items: center; gap: 12px; }
+.siri-ball.big { --size: 64px; flex: none; }
+.siri-status { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.siri-status strong { font-size: 15px; font-weight: 600; }
+.siri-status small { font-size: 12px; opacity: 0.72; line-height: 1.35; }
+.siri-btns { display: flex; flex-direction: column; gap: 6px; }
+.siri-icon {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 0;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.14);
+  cursor: pointer;
+}
+.siri-icon:hover { background: rgba(255, 255, 255, 0.24); }
+.siri-icon.on { background: #ff453a; }
+.siri-icon.send { background: #0a84ff; }
+.siri-icon:disabled { opacity: 0.4; cursor: default; }
+.siri-type { display: flex; gap: 8px; margin-top: 12px; }
+.siri-type input {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font-size: 16px; /* 16px stops iPhone Safari from zooming in */
+  outline: none;
+}
+.siri-type input::placeholder { color: rgba(255, 255, 255, 0.55); }
+.siri-foot { display: flex; justify-content: space-between; gap: 8px; margin-top: 10px; font-size: 11px; opacity: 0.66; }
+.siri-wake { display: flex; align-items: center; gap: 5px; cursor: pointer; }
+.siri-wake input { margin: 0; accent-color: #30d158; }
+
+/* Phone view: sit above the home dock, away from the home indicator */
+.is-mobile .siri-orb { right: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 112px); }
+.is-mobile .siri-ball:not(.big) { --size: 40px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .siri-ball i { animation-duration: 40s; }
+}
