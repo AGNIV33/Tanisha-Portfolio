@@ -26,6 +26,12 @@ the AI assistant and Recruiter Mode update.
 - Music: MP3s in `public/music/`, set each song's `src` (songs without one play a built-in synth tune)
 - Blog posts: add a `.md` file to `src/content/posts/` (title/date/tags at the top, see the examples)
 
+## Live content from the admin panel
+
+Tanisha edits her content in the separate **Tanisha Admin** project. It saves to Supabase, and this site reads it
+at startup (`src/system/content.js`). `src/data/profile.js` stays the fallback: without the two `VITE_SUPABASE_*`
+keys, or if Supabase is slow (2.5 s) or down, the site shows the built-in profile (or the last copy the browser saw).
+
 ## Optional keys (add in Vercel → Settings → Environment Variables)
 
 See `.env.example`. Without keys everything still works with local fallbacks.
@@ -34,6 +40,7 @@ See `.env.example`. Without keys everything still works with local fallbacks.
 |---|---|---|
 | Guestbook + visitor counter | `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_API_KEY` (free Firestore) | notes saved in the visitor's browser, counter estimated |
 | Mail contact form | `VITE_CONTACT_ENDPOINT` (e.g. a Formspree URL) | opens the visitor's email app |
+| Live content (admin panel) | `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (read only) | uses `src/data/profile.js` |
 | AI assistant | `AI_GATEWAY_API_KEY` (Vercel AI Gateway), optional `AI_MODEL` | answers from the profile file offline |
 
 Firestore rules for the guestbook (Firebase console → Firestore → Rules):

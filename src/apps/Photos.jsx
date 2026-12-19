@@ -3,7 +3,9 @@ import { Play, X, ChevronLeft, ChevronRight, Pause } from 'lucide-react'
 import { profile as p } from '../data/profile'
 import { player, useMusic } from '../system/music'
 
-const thumb = (src) => src.replace('/1600/1000', '/400/260')
+// Small grid images: picsum placeholders by path, Cloudinary uploads (from the admin) by a resize step.
+const thumb = (src = '') =>
+  src.includes('res.cloudinary.com') ? src.replace('/image/upload/', '/image/upload/w_480,c_limit/') : src.replace('/1600/1000', '/400/260')
 
 function Slideshow({ start, onClose }) {
   const [i, setI] = useState(start)

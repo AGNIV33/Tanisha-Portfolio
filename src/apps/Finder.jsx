@@ -70,7 +70,7 @@ export default function Finder({ win, sys }) {
       { key: 'blog', name: 'Blog Posts', kind: 'folder', open: () => open('notes'), meta: 'Folder' },
       { key: 'timeline', name: 'My Journey', kind: 'folder', open: () => open('timeline'), meta: 'Folder' },
     ]
-  if (path === 'Photos') items = p.photos.map((ph, i) => ({ key: i, name: ph.caption + '.jpg', thumb: ph.src.replace('/1600/1000', '/240/160'), open: () => open('photos', { index: i }), meta: 'JPEG image' }))
+  if (path === 'Photos') items = p.photos.map((ph, i) => ({ key: i, name: ph.caption + '.jpg', thumb: ph.src.includes('res.cloudinary.com') ? ph.src.replace('/image/upload/', '/image/upload/w_240,c_limit/') : ph.src.replace('/1600/1000', '/240/160'), open: () => open('photos', { index: i }), meta: 'JPEG image' }))
   if (path === 'Bin') items = [{ key: 'bin', name: 'Open Bin', app: 'trash', open: () => open('trash'), meta: '' }]
   if (path === '.secrets')
     items = SECRETS.map((f) => ({
