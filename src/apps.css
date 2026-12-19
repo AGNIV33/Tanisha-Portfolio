@@ -128,6 +128,8 @@
 .wp-thumb { display: flex; flex-direction: column; gap: 6px; font-size: 12px; text-align: center; cursor: pointer; }
 .wp-thumb span { height: 84px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,.2); display: grid; place-items: center; font-size: 30px; color: var(--muted); background: var(--input); border: 2px solid transparent; }
 .wp-thumb.on span { border-color: var(--accent); }
+.wp-auto span { place-items: end start; }
+.wp-auto em { font-style: normal; font-size: 10px; font-weight: 600; color: #fff; margin: 6px; padding: 2px 7px; border-radius: 99px; background: rgba(0,0,0,.35); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
 .s-about-logo { width: 80px; height: 80px; border-radius: 20px; display: grid; place-items: center; color: #fff; font-family: Georgia, serif; font-style: italic; font-size: 48px; font-weight: 700; background: linear-gradient(135deg, #ff8a5b, #e94f8a, #6c5ce7); }
 
 /* ───────── Notes ───────── */

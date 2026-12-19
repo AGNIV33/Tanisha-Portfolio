@@ -18,6 +18,19 @@ export const WALLPAPERS = [
   { id: 'candy', name: 'Candy', css: 'conic-gradient(from 200deg at 60% 40%, #ff7eb3, #ff758c, #ffb199, #a18cd1, #ff7eb3)' },
 ]
 
+// Auto wallpaper: mountains that follow the visitor's clock. Mountain Sunset stays the main look.
+//   morning 05:00–16:30 → Moraine Lake (bright mountain lake)
+//   evening 16:30–19:30 → Mountain Sunset
+//   night   19:30–05:00 → Mountain Sunset after dark (dimmed, bluer, with stars)
+export function timeOfDay(date = new Date()) {
+  const h = date.getHours() + date.getMinutes() / 60
+  if (h >= 5 && h < 16.5) return 'morning'
+  if (h >= 16.5 && h < 19.5) return 'evening'
+  return 'night'
+}
+export const AUTO_WP = { morning: 'moraine-lake', evening: 'sierra-sunset', night: 'sierra-sunset' }
+export const TIME_LABEL = { morning: 'Morning', evening: 'Evening', night: 'Night' }
+
 // Live wallpaper phases by hour
 export function livePhase(date = new Date()) {
   const h = date.getHours() + date.getMinutes() / 60

@@ -1,6 +1,6 @@
 import { memo, useEffect, useState } from 'react'
 import { useSystem } from '../system/store'
-import { LIVE, WALLPAPERS, livePhase } from '../system/wallpapers'
+import { AUTO_WP, LIVE, WALLPAPERS, livePhase, timeOfDay } from '../system/wallpapers'
 
 const STARS = Array.from({ length: 70 }, (_, i) => ({
   x: (i * 137.5) % 100,
@@ -92,18 +92,40 @@ function Tint() {
   return <div className="wp-tint" style={{ background: t < 0.5 ? c0 : c1, opacity: op }} />
 }
 
+// Re-checks the clock every minute, so an open tab moves from morning to evening to night.
+function useTimeOfDay(on) {
+  const [t, setT] = useState(timeOfDay)
+  useEffect(() => {
+    if (!on) return
+    setT(timeOfDay())
+    const id = setInterval(() => setT(timeOfDay()), 60000)
+    return () => clearInterval(id)
+  }, [on])
+  return t
+}
+
+const NIGHT_STARS = STARS.slice(0, 45)
+
 function Wallpaper() {
   const { state } = useSystem()
-  const id = state.settings.wallpaper
+  const auto = state.settings.wallpaper === 'auto'
+  const tod = useTimeOfDay(auto)
+  const id = auto ? AUTO_WP[tod] : state.settings.wallpaper
   if (id === 'live') return <div className="wallpaper"><Live /></div>
   if (id.startsWith('custom:'))
     return <div className="wallpaper" style={{ backgroundImage: `url(${localStorage.getItem('tos.customWallpaper')})`, backgroundSize: 'cover', backgroundPosition: 'center' }} />
   const wp = WALLPAPERS.find((w) => w.id === id) || WALLPAPERS[0]
+  const night = auto && tod === 'night'
   if (wp.img)
     return (
-      <div className="wallpaper" style={{ background: `#222 url(${wp.thumb}) center / cover` }}>
-        <img className="wp-photo" src={wp.img} alt="" decoding="async" onLoad={(e) => e.currentTarget.classList.add('ready')} />
-        {state.settings.dynamicWp && !wp.noTint && <Tint />}
+      <div className={'wallpaper' + (night ? ' wp-night' : '')} data-time={auto ? tod : undefined} style={{ background: `#222 url(${wp.thumb}) center / cover` }}>
+        <img key={wp.id} className="wp-photo" src={wp.img} alt="" decoding="async" onLoad={(e) => e.currentTarget.classList.add('ready')} />
+        {night && (
+          <div className="wp-night-sky" aria-hidden="true">
+            {NIGHT_STARS.map((st, i) => <i key={i} style={{ left: st.x + '%', top: st.y * 0.6 + '%', width: st.s, height: st.s, animationDelay: st.d + 's' }} />)}
+          </div>
+        )}
+        {!auto && state.settings.dynamicWp && !wp.noTint && <Tint />}
       </div>
     )
   return <div className="wallpaper" style={{ background: wp.css }} />

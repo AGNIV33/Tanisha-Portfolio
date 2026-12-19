@@ -265,6 +265,13 @@ input, textarea, .md, pre, p { user-select: text; }
 .spot-row span { flex: 1; } .spot-row small { color: var(--muted); }
 .spot-row em { font-style: normal; font-size: 11px; color: var(--muted); }
 .spot-row.on { background: var(--accent); color: #fff; } .spot-row.on small, .spot-row.on em { color: #fff; }
+.spot-row span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.spot-row.top { padding: 8px 10px; font-weight: 600; }
+.spot-head { font-size: 11px; font-weight: 600; color: var(--muted); padding: 8px 10px 3px; }
+.spot-kbd { font: 600 11px/1 -apple-system, system-ui, sans-serif; color: var(--muted); padding: 4px 6px; border-radius: 6px; border: .5px solid var(--line); background: var(--input); }
+.is-mobile .spot-kbd { display: none; }
+.is-mobile .spot-input input { font-size: 18px; }
+.is-mobile .terminal input { font-size: 16px; }
 .spot-grid { border-top: .5px solid var(--line); display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; padding: 16px; max-height: 60vh; overflow: auto; }
 .app-tile { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; text-align: center; padding: 6px 2px; border-radius: 10px; }
 .app-tile:active { transform: scale(.94); }
@@ -508,6 +515,11 @@ input, textarea, .md, pre, p { user-select: text; }
 
 .wp-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .5s; }
 .wp-photo.ready { opacity: 1; }
+/* Auto wallpaper at night: the mountain photo, dimmed and cooled, with a few twinkling stars */
+.wp-night .wp-photo { filter: brightness(.42) saturate(.75) hue-rotate(-12deg) contrast(1.08); }
+.wp-night::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8,14,48,.55) 0%, rgba(10,16,50,.25) 45%, rgba(0,0,0,.15) 100%); pointer-events: none; }
+.wp-night-sky { position: absolute; inset: 0 0 55% 0; z-index: 1; pointer-events: none; }
+.wp-night-sky i { position: absolute; border-radius: 50%; background: #fff; opacity: .8; animation: twinkle 3.2s ease-in-out infinite; }
 .wp-credits { font-size: 11px; line-height: 1.5; }
 
 /* ───────── Launchpad ───────── */

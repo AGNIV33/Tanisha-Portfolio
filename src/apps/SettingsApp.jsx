@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Wifi, Bluetooth, Palette, Image, SunMedium, Volume2, AppWindow, Timer, Info, MousePointer2, Search, ChevronLeft, ChevronRight, Globe, Zap, Settings as Cog, Briefcase } from 'lucide-react'
-import { WALLPAPERS, LIVE, livePhase } from '../system/wallpapers'
+import { WALLPAPERS, LIVE, livePhase, AUTO_WP, TIME_LABEL, timeOfDay } from '../system/wallpapers'
 import { profile } from '../data/profile'
 import { APPS } from './registry'
 import AppIcon from '../components/AppIcon'
 import { layout, useLayout } from '../system/layout'
+import { sounds } from '../system/sounds'
 
 const GROUPS = [
   [
@@ -62,7 +63,7 @@ export default function SettingsApp({ win, sys }) {
     r.onload = () => {
       try {
         localStorage.setItem('tos.customWallpaper', r.result)
-        set({ wallpaper: 'custom:' + Date.now() })
+        set({ wallpaper: 'custom:' + Date.now(), wpPicked: true })
       } catch {
         sys.toast('Wallpaper', 'That image is too large to save. Try one under 3 MB.', { app: 'settings' })
       }
@@ -151,10 +152,14 @@ export default function SettingsApp({ win, sys }) {
 
         {tab === 'wallpaper' && (
           <>
-            <div className="s-group"><Row label="Dynamic photos" sub="Photo wallpapers slowly shift from morning to night with the clock"><Toggle on={s.dynamicWp} onChange={(v) => set({ dynamicWp: v })} /></Row></div>
+            <div className="s-group"><Row label="Dynamic photos" sub="Picked photo wallpapers slowly shift from morning to night with the clock"><Toggle on={s.dynamicWp} onChange={(v) => set({ dynamicWp: v })} /></Row></div>
             <div className="wp-grid">
+              <button className={'wp-thumb wp-auto' + (s.wallpaper === 'auto' ? ' on' : '')} onClick={() => set({ wallpaper: 'auto', wpPicked: false })} title="Morning: Moraine Lake · Evening: Mountain Sunset · Night: Mountain Sunset after dark">
+                <span style={{ backgroundImage: `url(${WALLPAPERS.find((w) => w.id === AUTO_WP[timeOfDay()]).thumb})`, backgroundSize: 'cover', backgroundPosition: 'center' }}><em>Now: {TIME_LABEL[timeOfDay()]}</em></span>
+                Auto (time of day)
+              </button>
               {WALLPAPERS.map((w) => (
-                <button key={w.id} className={'wp-thumb' + (s.wallpaper === w.id ? ' on' : '')} onClick={() => set({ wallpaper: w.id })}>
+                <button key={w.id} className={'wp-thumb' + (s.wallpaper === w.id ? ' on' : '')} onClick={() => set({ wallpaper: w.id, wpPicked: true })}>
                   <span style={w.thumb ? { backgroundImage: `url(${w.thumb})`, backgroundSize: 'cover', backgroundPosition: 'center' } : { background: w.css || LIVE[livePhase()].sky }} />
                   {w.name}
                 </button>
@@ -180,7 +185,8 @@ export default function SettingsApp({ win, sys }) {
           <div className="s-group">
             <Row label="Output volume" sub={s.muted ? 'Muted' : s.volume + '%'}><input type="range" min="0" max="100" value={s.volume} onChange={(e) => set({ volume: +e.target.value, muted: false })} /></Row>
             <Row label="Mute all sounds"><Toggle on={s.muted} onChange={(v) => set({ muted: v })} /></Row>
-            <Row label="Click sounds" sub="A soft tick when you click things"><Toggle on={s.clickSounds} onChange={(v) => set({ clickSounds: v })} /></Row>
+            <Row label="Sound effects" sub="Soft clicks, pops and alerts. Off by default"><Toggle on={!!s.uiSounds} onChange={(v) => { set({ uiSounds: v }); if (v) setTimeout(() => sounds.preview(), 50) }} /></Row>
+            {s.uiSounds && <Row label="Click sounds" sub="A soft tick when you click things"><Toggle on={s.clickSounds} onChange={(v) => set({ clickSounds: v })} /></Row>}
           </div>
         )}
 
