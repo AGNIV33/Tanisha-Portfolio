@@ -56,7 +56,7 @@ export default function Lock({ visitors, onUnlock, onSleep, onRestart, onShutDow
             type="password"
             autoFocus
             autoComplete="off"
-            placeholder="Enter Password"
+            placeholder="Enter any password"
             value={pw}
             onChange={(e) => setPw(e.target.value)}
             aria-label="Password"
@@ -64,7 +64,7 @@ export default function Lock({ visitors, onUnlock, onSleep, onRestart, onShutDow
           <button type="submit" aria-label="Log in"><ArrowRight size={15} strokeWidth={2.5} /></button>
         </form>
         <button className="lock-touch" onClick={unlock} type="button">
-          <Fingerprint size={15} /> Touch ID or enter password
+          <Fingerprint size={15} /> Touch ID or enter any password
         </button>
         {hint && <div className="lock-hint">Hint: any password works. Type anything and press Enter.</div>}
       </div>
