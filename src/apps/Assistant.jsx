@@ -6,8 +6,25 @@ import { listenOnce, voiceSupported } from '../system/voice'
 import { profile as p } from '../data/profile'
 import { answer as think, suggestions } from '../system/brain'
 
-// Answers come only from the portfolio content (src/system/brain.js): no AI service, no API key.
+// Answers come from the portfolio content. First /api/assistant is asked (Gemini free tier, key stays
+// on the server, grounded in the same content); if it is missing, busy, out of quota or slow, the
+// built-in keyword assistant (src/system/brain.js) answers instead, silently.
 // Turn **bold** into <b>.
+async function askAI(q) {
+  const ctrl = new AbortController()
+  const timer = setTimeout(() => ctrl.abort(), 10000)
+  try {
+    const r = await fetch('/api/assistant', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q }), signal: ctrl.signal })
+    if (!r.ok) return null
+    const j = await r.json()
+    return typeof j?.text === 'string' && j.text.trim() ? j.text.replace(/\*/g, '').trim() : null
+  } catch {
+    return null
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
 const rich = (text) => text.split(/(\*\*[^*]+\*\*)/g).map((x, i) => (x.startsWith('**') ? <b key={i}>{x.slice(2, -2)}</b> : x))
 
 export default function Assistant({ win }) {
@@ -31,10 +48,12 @@ export default function Assistant({ win }) {
     const next = [...msgs, { role: 'user', content: q }]
     setMsgs(next)
     setBusy(true)
-    // A short pause so it feels like Siri thinking, then the answer from the portfolio content.
-    await new Promise((res) => setTimeout(res, 350 + Math.random() * 300))
-    const { text: answer, cards } = think(q)
-    setMsgs((m) => [...m, { role: 'assistant', content: answer, cards }])
+    const local = think(q)
+    const ai = await askAI(q)
+    if (!ai) await new Promise((res) => setTimeout(res, 250 + Math.random() * 250)) // feels like Siri thinking
+    // Shortcut cards (open Projects, Mail…) come from the local match when it is sure of the topic.
+    const cards = ai ? (local.confident ? local.cards : []) : local.cards
+    setMsgs((m) => [...m, { role: 'assistant', content: ai || local.text, cards, ai: Boolean(ai) }])
     setBusy(false)
   }
 
@@ -51,7 +70,7 @@ export default function Assistant({ win }) {
       <div className="as-msgs scroll">
         {msgs.map((m, i) => (
           <div key={i} className={'as-msg ' + m.role}>
-            <div>{m.role === 'assistant' ? rich(m.content) : m.content}</div>
+            <div>{m.role === 'assistant' && !m.ai ? rich(m.content) : m.content}</div>
             {m.cards?.length > 0 && (
               <div className="as-cards">
                 {(i === msgs.length - 1 && !more ? m.cards.slice(0, 3) : m.cards).map((c) => (
