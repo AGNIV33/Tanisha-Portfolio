@@ -41,7 +41,6 @@ See `.env.example`. Without keys everything still works with local fallbacks.
 | Guestbook + visitor counter | `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_API_KEY` (free Firestore) | notes saved in the visitor's browser, counter estimated |
 | Mail contact form | `VITE_CONTACT_ENDPOINT` (e.g. a Formspree URL) | opens the visitor's email app |
 | Live content (admin panel) | `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (read only) | uses `src/data/profile.js` |
-| AI assistant | `AI_GATEWAY_API_KEY` (Vercel AI Gateway), optional `AI_MODEL` | answers from the profile file offline |
 
 Firestore rules for the guestbook (Firebase console → Firestore → Rules):
 
@@ -57,7 +56,7 @@ service cloud.firestore {
 
 ## Deploy to Vercel (free)
 
-Push this folder to GitHub, import it in Vercel (framework: Vite), deploy. `/api/chat.js` becomes the AI endpoint automatically.
+Push this folder to GitHub, import it in Vercel (framework: Vite), deploy.
 
 ## Hidden things
 
