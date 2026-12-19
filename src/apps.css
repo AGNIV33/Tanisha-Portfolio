@@ -629,6 +629,11 @@
 .yt-card small { color: #aaa; font-size: 12px; }
 .yt-more { padding: 18px 20px 0; color: #aaa; font-size: 13px; }
 .yt-more a { color: #3ea6ff; }
+.yt-note { margin: 0 20px 12px; padding: 9px 14px; border-radius: 10px; background: #272727; color: #ccc; font-size: 13px; }
+.yt-skel .yt-thumb, .yt-skel b, .yt-skel small { background: #272727; animation: yt-pulse 1.2s ease-in-out infinite; }
+.yt-skel b { height: 14px; width: 85%; border-radius: 4px; }
+.yt-skel small { height: 11px; width: 50%; border-radius: 4px; }
+@keyframes yt-pulse { 50% { opacity: .5; } }
 
 .sp-home { height: 100%; background: linear-gradient(#1f3a2b, #121212 320px); color: #fff; padding: 26px 22px 30px; }
 .sp-home h2 { font-size: 26px; font-weight: 800; margin-bottom: 14px; }

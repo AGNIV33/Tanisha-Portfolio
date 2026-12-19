@@ -274,43 +274,90 @@ function StartPage({ go }) {
   )
 }
 
+// Live YouTube search goes through our own /api/youtube-search (the API key stays on the server).
+// Answers are kept for the session so the same search never costs quota twice.
+const ytCache = new Map()
+const ytNorm = (t) => t.replace(/\s+/g, ' ').trim().toLowerCase().slice(0, 80)
+async function ytSearch(q) {
+  if (ytCache.has(q)) return ytCache.get(q)
+  try {
+    const r = await fetch(`/api/youtube-search?q=${encodeURIComponent(q)}`)
+    const j = r.headers.get('content-type')?.includes('json') ? await r.json() : null
+    const out = j && !j.fallback && Array.isArray(j.items) ? { items: j.items } : { fallback: j?.reason || 'off' }
+    if (out.items || out.fallback === 'quota' || out.fallback === 'nokey') ytCache.set(q, out)
+    return out
+  } catch {
+    return { fallback: 'off' }
+  }
+}
+const YT_FALLBACK = {
+  quota: 'Live YouTube search has hit its free daily limit, it comes back tomorrow.',
+  busy: 'Searching a bit too fast, try again in a minute.',
+}
+
 function YtHome({ q, go }) {
   const [txt, setTxt] = useState(q)
   const f = txt.trim().toLowerCase()
   const [cat, setCat] = useState('All')
+  const [live, setLive] = useState(null) // { q, items } | { q, fallback } | { q, loading }
   const cats = ['All', ...new Set(YT_VIDEOS.map((v) => v.cat))]
   const list = YT_VIDEOS.filter((v) => (cat === 'All' || v.cat === cat) && (!f || (v.title + ' ' + v.ch).toLowerCase().includes(f)))
+  const run = (t) => {
+    const nq = ytNorm(t)
+    if (nq.length < 2) return
+    setCat('All')
+    setLive({ q: nq, loading: true })
+    ytSearch(nq).then((r) => setLive((cur) => (cur?.q === nq ? { q: nq, ...r } : cur)))
+  }
+  useEffect(() => { if (q && !/youtu\.?be/i.test(q)) run(q) }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const submit = (e) => {
     e.preventDefault()
     const t = txt.trim()
     if (/youtu\.?be/i.test(t)) go(t) // a pasted video link plays right here
+    else run(t)
   }
+  const edit = (v) => {
+    setTxt(v)
+    if (live && ytNorm(v) !== live.q) setLive(null) // typing again goes back to the quick local filter
+  }
+  const showLive = live && (live.loading || live.items)
+  const note = live?.fallback ? YT_FALLBACK[live.fallback] || 'Live YouTube search isn\'t available right now.' : null
+  const card = (v) => (
+    <button key={v.id} className="yt-card" onClick={() => go(`https://www.youtube.com/watch?v=${v.id}`)}>
+      <span className="yt-thumb">
+        <img src={v.thumb || `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`} alt="" loading="lazy" />
+        {v.live && <i>LIVE</i>}
+      </span>
+      <b>{v.title}</b>
+      <small>{v.ch}</small>
+    </button>
+  )
   return (
     <div className="yt-home scroll">
       <form className="yt-top" onSubmit={submit}>
         <span className="yt-logo"><b>▶</b>YouTube</span>
-        <input value={txt} onChange={(e) => setTxt(e.target.value)} placeholder="Search, or paste a YouTube link" />
+        <input value={txt} onChange={(e) => edit(e.target.value)} placeholder="Search YouTube, or paste a link" />
         <button className="yt-go" aria-label="Search"><Search size={16} /></button>
       </form>
       <div className="yt-chips">
-        {cats.map((c) => <button key={c} type="button" className={c === cat ? 'on' : ''} onClick={() => setCat(c)}>{c === 'Lofi' ? 'Lofi Live' : c}</button>)}
+        {cats.map((c) => <button key={c} type="button" className={!showLive && c === cat ? 'on' : ''} onClick={() => { setLive(null); setTxt(''); setCat(c) }}>{c === 'Lofi' ? 'Lofi Live' : c}</button>)}
       </div>
-      <div className="yt-grid">
-        {list.map((v) => (
-          <button key={v.id} className="yt-card" onClick={() => go(`https://www.youtube.com/watch?v=${v.id}`)}>
-            <span className="yt-thumb">
-              <img src={`https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`} alt="" loading="lazy" />
-              {v.live && <i>LIVE</i>}
-            </span>
-            <b>{v.title}</b>
-            <small>{v.ch}</small>
-          </button>
-        ))}
-      </div>
-      {f && !/youtu\.?be/i.test(f) && (
+      {note && <p className="yt-note">{note}{list.length ? ' Showing matches from the list below.' : ''}</p>}
+      {showLive ? (
+        <div className="yt-grid">
+          {live.loading
+            ? Array.from({ length: 8 }, (_, i) => <div key={i} className="yt-card yt-skel"><span className="yt-thumb" /><b /><small /></div>)
+            : live.items.map(card)}
+        </div>
+      ) : (
+        <div className="yt-grid">{list.map(card)}</div>
+      )}
+      {showLive && !live.loading && !live.items.length && <p className="yt-more">No videos found for "{live.q}".</p>}
+      {f && !/youtu\.?be/i.test(f) && !showLive && (
         <p className="yt-more">
-          {list.length ? 'Want something else?' : `Nothing here for "${txt.trim()}".`} Copy any video's link from YouTube and paste it above, it plays right here.{' '}
-          <a href={`https://www.youtube.com/results?search_query=${encodeURIComponent(txt.trim())}`} target="_blank" rel="noreferrer">Search on YouTube ↗</a>
+          {list.length ? (live ? 'Want something else?' : 'Press Enter to search all of YouTube.') : live ? `Nothing here for "${txt.trim()}".` : `Press Enter to search YouTube for "${txt.trim()}".`}{' '}
+          {live && <>Copy any video's link from YouTube and paste it above, it plays right here.{' '}
+          <a href={`https://www.youtube.com/results?search_query=${encodeURIComponent(txt.trim())}`} target="_blank" rel="noreferrer">Search on YouTube ↗</a></>}
         </p>
       )}
     </div>
