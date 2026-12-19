@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowRight, Moon, RotateCw, Power, Fingerprint } from 'lucide-react'
+import { ArrowRight, Moon, RotateCw, Power, Fingerprint, Laptop } from 'lucide-react'
 import Wallpaper from './Wallpaper'
 import { profile } from '../data/profile'
 import { sounds } from '../system/sounds'
@@ -74,6 +74,8 @@ export default function Lock({ visitors, onUnlock, onSleep, onRestart, onShutDow
         <button onClick={onRestart}><span><RotateCw size={17} /></span>Restart</button>
         <button onClick={onShutDown}><span><Power size={17} /></span>Shut Down</button>
       </div>
+      {/* shown on phones only (see MobileShell.css) */}
+      <div className="lock-pc-note"><Laptop size={15} /> For a better experience, use a laptop or PC</div>
       <button className="lock-mobile-tap" onClick={unlock} aria-label="Tap to unlock">Tap to unlock</button>
     </div>
   )

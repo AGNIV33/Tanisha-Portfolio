@@ -184,7 +184,7 @@ export function SystemProvider({ children }) {
     const toast = (title, body, opts = {}) => {
       const id = Math.random().toString(36).slice(2)
       dispatch({ type: 'toast', toast: { id, title, body, icon: opts.icon, app: opts.app } })
-      if (!opts.silent) sounds.notify()
+      if (!opts.silent && !stateRef.current.settings.focus) sounds.notify() // Do Not Disturb keeps banners but mutes the chime
       setTimeout(() => dispatch({ type: 'untoast', id }), opts.ms || 5000)
     }
     const open = (id, props) => {

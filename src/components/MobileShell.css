@@ -1,0 +1,135 @@
+/* ───────── Phone (iOS-style) view: jiggle mode, widgets, app zoom, Control Center extras ───────── */
+.mobile { --spring: cubic-bezier(.25, 1.1, .35, 1); }
+@supports (animation-timing-function: linear(0, 1)) {
+  .mobile { --spring: linear(0, 0.037, 0.127, 0.243, 0.369, 0.492, 0.605, 0.703, 0.786, 0.853, 0.905, 0.945, 0.974, 0.994, 1.007, 1.015, 1.019, 1.02, 1.019, 1.018, 1.015, 1.013, 1.01, 1.008, 1.006, 1.004, 1.003, 1.002, 1); }
+}
+
+/* lock screen note, phones only */
+.lock-pc-note { display: none; }
+.is-mobile .lock-pc-note { position: relative; display: flex; align-items: center; gap: 7px; margin-top: 16px; padding: 7px 14px; max-width: 86vw; border-radius: 99px; font-size: 13px; font-weight: 500; text-align: center; background: rgba(0,0,0,.28); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border: .5px solid rgba(255,255,255,.22); text-shadow: 0 1px 4px rgba(0,0,0,.3); animation: fadein .6s .3s both; }
+.is-mobile .lock-pc-note svg { flex: none; }
+
+/* icons: press feedback, no callout / text selection on long press */
+.mobile .app-tile { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.mobile .app-tile .app-icon { transition: transform .18s var(--spring), filter .18s; }
+.mobile .app-tile:active .app-icon { transform: scale(.9); filter: brightness(.85); }
+.mobile .app-tile img { -webkit-user-drag: none; pointer-events: none; }
+
+/* jiggle mode */
+.m-editing .app-tile { touch-action: none; }
+.m-editing .m-grid .app-tile .app-icon, .m-editing .m-dock .app-tile .app-icon, .m-editing .mw { animation: m-jiggle .26s ease-in-out infinite alternate; }
+.m-editing .m-grid .app-tile:nth-child(2n) .app-icon, .m-editing .m-dock .app-tile:nth-child(2n) .app-icon, .m-editing .mw:nth-child(2n) { animation-delay: -.13s; animation-direction: alternate-reverse; }
+.m-editing .app-tile:active .app-icon { transform: none; filter: none; }
+@keyframes m-jiggle { from { transform: rotate(-1.6deg); } to { transform: rotate(1.6deg); } }
+.m-editing .mw { animation-name: m-jiggle-sm; }
+@keyframes m-jiggle-sm { from { transform: rotate(-.6deg); } to { transform: rotate(.6deg); } }
+.app-tile.m-dragging { opacity: 0; }
+.m-ghost { position: fixed; left: 0; top: 0; z-index: 9000; pointer-events: none; will-change: transform; }
+.m-ghost .app-icon { transform: scale(1.14); box-shadow: 0 14px 30px rgba(0,0,0,.35); transition: none; animation: m-lift .18s var(--spring); }
+@keyframes m-lift { from { transform: scale(1); } }
+.m-edit-bar { position: absolute; z-index: 55; top: calc(2px + env(safe-area-inset-top)); left: 14px; right: 14px; height: 34px; display: flex; align-items: center; justify-content: space-between; pointer-events: none; animation: fadein .2s; }
+.m-editing .m-status { visibility: hidden; }
+.m-edit-bar button { pointer-events: auto; padding: 6px 14px; min-height: 32px; border-radius: 99px; font-size: 14px; font-weight: 600; color: #fff; background: rgba(60,60,72,.6); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+.m-edit-bar .m-done { background: rgba(255,255,255,.9); color: #111; }
+
+/* Today widgets: small = 1 cell, medium = 2 wide, large = 2 × 2 */
+.mw-grid { --cell: calc((min(100vw, 480px) - 36px - 14px) / 2); display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: var(--cell); grid-auto-flow: row dense; gap: 14px; }
+.mw { position: relative; min-width: 0; min-height: 0; }
+.mw-m { grid-column: span 2; }
+.mw-l { grid-column: span 2; grid-row: span 2; }
+.mw-body, .mw-body > .widget { width: 100%; height: 100%; box-sizing: border-box; }
+.mw-body > .widget { border-radius: 22px; overflow: hidden; display: flex; flex-direction: column; justify-content: center; }
+.m-editing .mw-body { pointer-events: none; }
+.mw-del { position: absolute; z-index: 2; top: 6px; left: 6px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: rgba(120,120,128,.9); color: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.3); animation: m-pop .22s var(--spring); }
+.mw-size { position: absolute; z-index: 2; bottom: 8px; left: 50%; transform: translateX(-50%); display: flex; gap: 2px; padding: 3px; border-radius: 99px; background: rgba(30,30,36,.82); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); animation: m-pop .22s var(--spring); }
+.mw-size button { min-width: 32px; height: 26px; border-radius: 99px; font-size: 12px; font-weight: 700; color: rgba(255,255,255,.8); }
+.mw-size button.on { background: #fff; color: #111; }
+@keyframes m-pop { from { transform: scale(.4); opacity: 0; } }
+.mw-size { animation-name: m-pop-c; }
+@keyframes m-pop-c { from { transform: translateX(-50%) scale(.4); opacity: 0; } }
+.mw-edit { display: block; margin: 16px auto 4px; padding: 8px 20px; border-radius: 99px; font-size: 14px; font-weight: 600; color: #fff; background: rgba(60,60,72,.55); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.mw-empty { text-align: center; opacity: .8; font-size: 13px; padding: 20px 10px; text-shadow: 0 1px 4px rgba(0,0,0,.4); }
+.mw-add { margin-top: 16px; padding: 12px; border-radius: 20px; background: rgba(40,40,52,.7); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); animation: m-pop .25s var(--spring); }
+.mw-add small { display: block; font-size: 12px; opacity: .7; margin: 0 0 8px 4px; }
+.mw-add div { display: flex; flex-wrap: wrap; gap: 8px; }
+.mw-add button { display: flex; align-items: center; gap: 5px; padding: 8px 12px; border-radius: 99px; font-size: 13px; font-weight: 600; color: #fff; background: rgba(255,255,255,.16); }
+
+/* widget content per size */
+.mw .clock-w { align-items: center; }
+.mw .analog { max-width: none; width: auto; height: 100%; min-height: 0; flex: 1; }
+.mw-s .clock-w .clock-label { display: none; }
+.mw-s .clock-w { padding: 10px; }
+.mw-m .clock-w { flex-direction: row; justify-content: center; gap: 22px; padding: 12px 18px; }
+.mw-m .clock-w .analog { flex: none; height: 100%; }
+.mw-m .clock-label b, .mw-l .clock-label b { font-size: 26px; font-weight: 600; }
+.mw-l .clock-w { padding: 20px; gap: 10px; }
+.mw .mini-cal { justify-content: flex-start; padding: 12px; }
+.mw .mini-cal .mc-grid { flex: 1; align-content: space-between; gap: 0; margin-top: 4px; }
+.mw-m .mini-cal .mc-grid, .mw-l .mini-cal .mc-grid { font-size: 12px; }
+.mw-l .mini-cal { padding: 18px; } .mw-l .mini-cal .mc-month { font-size: 15px; } .mw-l .mini-cal .mc-grid { font-size: 15px; }
+.mw-s .weather { padding: 12px; }
+.mw-s .weather .w-row .w-link, .mw-s .weather .w-muted:last-child { display: none; }
+.mw-s .weather .w-temp { font-size: 38px; }
+.mw-s .weather .w-temp span { font-size: 26px; }
+.mw-l .weather .w-temp { font-size: 72px; } .mw-l .weather .w-temp span { font-size: 56px; } .mw-l .weather .w-desc { font-size: 20px; }
+.mw .visitors-w { align-content: center; justify-content: center; text-align: center; }
+.mw-s .visitors-w small { font-size: 11px; }
+.mw-l .visitors-w b { font-size: 44px; }
+
+/* app opens by zooming out of its icon, and shrinks back into it when closed */
+.mobile .m-app.m-zoom { transform-origin: 50% 50%; animation: m-zoom-in .52s var(--spring) both; }
+.mobile .m-app.m-zoom.m-app-bg { animation: none !important; }
+.mobile .m-app.m-closing { animation: m-zoom-out .34s cubic-bezier(.4, 0, .7, .2) forwards; pointer-events: none; }
+@keyframes m-zoom-in {
+  0% { transform: translate(var(--tx), var(--ty)) scale(var(--zs)); border-radius: 60px; opacity: 0; }
+  12% { opacity: 1; }
+  100% { transform: none; border-radius: 0; opacity: 1; }
+}
+@keyframes m-zoom-out {
+  0% { transform: none; border-radius: 0; opacity: 1; }
+  75% { opacity: 1; }
+  100% { transform: translate(var(--tx), var(--ty)) scale(var(--zs)); border-radius: 60px; opacity: 0; }
+}
+/* home screen recedes a little while an app is open, and springs back */
+.mobile .m-pages, .mobile .m-dock, .mobile .m-dots { transition: transform .5s var(--spring), opacity .3s; }
+.mobile.m-app-open .m-pages, .mobile.m-app-open .m-dock, .mobile.m-app-open .m-dots { transform: scale(.94); opacity: .6; }
+
+/* smoother scrolling inside apps and lists */
+.mobile .m-app .window-body, .mobile .m-app .window-body * { -webkit-overflow-scrolling: touch; }
+.mobile .m-app .window-body { overscroll-behavior: contain; }
+.mobile .m-pages { scroll-snap-stop: always; }
+.mobile .m-page { will-change: transform; }
+.mobile .m-today { overscroll-behavior-y: contain; }
+
+/* status bar extras */
+.m-batt-low { color: #ffd60a; }
+
+/* Control Center extras */
+.mcc-grid > .mcc-row2 { grid-row: 6; }
+.mcc-row .mcc-pill { grid-column: span 2; aspect-ratio: auto; height: 100%; border-radius: 999px; display: flex; align-items: center; justify-content: flex-start; gap: 10px; padding: 0 18px; text-align: left; }
+.mcc-row .mcc-pill b { font-size: 14px; line-height: 1.15; }
+.mcc-row .mcc-t.mcc-pill { border-radius: 999px; }
+.mcc-timer { display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
+.mcc-timer em { font-style: normal; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.mcc-pick { grid-column: 1 / 5; grid-row: 7; display: flex; gap: 8px; justify-content: center; animation: m-pop .22s var(--spring); }
+.mcc-pick button { flex: 1; min-height: 44px; border-radius: 99px; font-weight: 600; color: #fff; background: rgba(255,255,255,.2); }
+.mcc-pick button:active { background: rgba(255,255,255,.35); }
+.mcc-ctl button:disabled { opacity: .3; }
+.mcc-np { isolation: isolate; }
+.mcc-np::before { content: ''; position: absolute; inset: -30%; z-index: -1; background: var(--np-art, none) center / cover; filter: blur(26px) saturate(150%); opacity: .5; }
+.mcc-src { display: block; font-size: 10px !important; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; opacity: .7; margin-bottom: 2px; }
+.mcc-song b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.m-screenlight { position: fixed; inset: 0; z-index: 9800; background: #fff; display: grid; place-items: end center; padding-bottom: calc(40px + env(safe-area-inset-bottom)); animation: fadein .25s; }
+.m-screenlight span { color: #888; font-size: 13px; }
+
+/* Low Power Mode: no blur, no motion */
+.m-lowpower .glass, .m-lowpower .widget, .m-lowpower .m-dock, .m-lowpower .control-center.m-cc { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+.m-lowpower *, .m-lowpower *::before, .m-lowpower *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile .m-app.m-zoom, .mobile .m-app.m-closing { animation: fadein .15s both; }
+  .m-editing .m-grid .app-tile .app-icon, .m-editing .m-dock .app-tile .app-icon, .m-editing .mw { animation: none; }
+  .mobile .m-pages, .mobile .m-dock, .mobile .m-dots { transition: none; }
+  .mobile.m-app-open .m-pages, .mobile.m-app-open .m-dock, .mobile.m-app-open .m-dots { transform: none; }
+  .m-ghost .app-icon, .mw-del, .mw-size, .mw-add, .mcc-pick { animation: none; }
+}
