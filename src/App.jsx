@@ -185,7 +185,7 @@ export default function App() {
 
   useEffect(() => {
     const f = () => setIdle(true)
-    const lock = () => setLocked(true)
+    const lock = () => { sounds.lock(); setLocked(true) }
     const shut = () => {
       sys.dispatch({ type: 'closeAll' })
       sys.ui({ cc: false, widgets: false, menu: null, spotlight: false })

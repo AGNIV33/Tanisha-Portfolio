@@ -185,7 +185,7 @@ export default function SettingsApp({ win, sys }) {
           <div className="s-group">
             <Row label="Output volume" sub={s.muted ? 'Muted' : s.volume + '%'}><input type="range" min="0" max="100" value={s.volume} onChange={(e) => set({ volume: +e.target.value, muted: false })} /></Row>
             <Row label="Mute all sounds"><Toggle on={s.muted} onChange={(v) => set({ muted: v })} /></Row>
-            <Row label="Sound effects" sub="Soft clicks, pops and alerts. Off by default"><Toggle on={!!s.uiSounds} onChange={(v) => { set({ uiSounds: v }); if (v) setTimeout(() => sounds.preview(), 50) }} /></Row>
+            <Row label="Sound effects" sub="Soft clicks, pops and alerts. On by default"><Toggle on={!!s.uiSounds} onChange={(v) => { set({ uiSounds: v }); if (v) setTimeout(() => sounds.preview(), 50) }} /></Row>
             {s.uiSounds && <Row label="Click sounds" sub="A soft tick when you click things"><Toggle on={s.clickSounds} onChange={(v) => set({ clickSounds: v })} /></Row>}
           </div>
         )}

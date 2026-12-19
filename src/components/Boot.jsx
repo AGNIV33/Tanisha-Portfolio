@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Power } from 'lucide-react'
-import { getAudioContext, sounds } from '../system/sounds'
+import { Power, Volume2 } from 'lucide-react'
+import { audioUnlocked, getAudioContext, onAudioUnlocked, soundEffectsOn, sounds } from '../system/sounds'
 import Lock from './Lock'
 
 const GREETINGS = ['hello', 'bonjour', 'Welcome to my portfolio']
@@ -26,7 +26,7 @@ export default function Boot({ quick, startOff, visitors, onDone }) {
   const [startedFromOff, setStartedFromOff] = useState(false)
   const powerOn = () => {
     if (stage !== 'power') return
-    sounds.startup()
+    onAudioUnlocked(() => sounds.startup()) // the click itself unlocks audio; the chime follows a moment later
     setStartedFromOff(true)
     setStage('loading')
   }
@@ -61,20 +61,25 @@ export default function Boot({ quick, startOff, visitors, onDone }) {
     return () => clearTimeout(t)
   }, [stage, word])
 
-  // Startup chime: play now if the browser allows it, otherwise on the very first click/key/tap.
+  // Welcome chime: plays right away if the browser allows sound, otherwise on the visitor's first
+  // click, tap or key press (browsers block audio until then). A small hint invites that tap.
+  const [needTap, setNeedTap] = useState(() => {
+    getAudioContext() // create it now, so a browser that already allows sound starts it at once
+    return !audioUnlocked()
+  })
   useEffect(() => {
     if (quick || startOff) return
-    let played = false
-    const play = () => { if (!played) { played = true; sounds.startup() } }
-    const c = getAudioContext()
-    if (c && c.state === 'running') play()
-    else {
-      const evs = ['pointerdown', 'keydown', 'touchstart']
-      const once = () => { play(); evs.forEach((e) => window.removeEventListener(e, once)) }
-      evs.forEach((e) => window.addEventListener(e, once))
-      return () => evs.forEach((e) => window.removeEventListener(e, once))
-    }
+    return onAudioUnlocked(() => {
+      setNeedTap(false)
+      sounds.startup()
+    })
   }, [quick, startOff])
+  const tapHint =
+    !quick && !startOff && needTap && soundEffectsOn() && (stage === 'loading' || stage === 'hello') ? (
+      <div className="boot-sound-hint">
+        <Volume2 size={15} /> Tap anywhere for sound
+      </div>
+    ) : null
 
   if (stage === 'power')
     return (
@@ -93,12 +98,13 @@ export default function Boot({ quick, startOff, visitors, onDone }) {
         <div className="boot-bar">
           <div style={{ width: progress + '%' }} />
         </div>
+        {tapHint}
       </div>
     )
 
   if (stage === 'hello')
     return (
-      <div className="boot boot-hello" onClick={() => setStage('login')}>
+      <div className="boot boot-hello">
         {word === 0 ? (
           <svg key="hello" viewBox="0 0 480 200" className="hello-svg">
             <defs>
@@ -125,6 +131,7 @@ export default function Boot({ quick, startOff, visitors, onDone }) {
             <text x="400" y="200" textAnchor="middle" className="hello-word">{GREETINGS[word]}</text>
           </svg>
         )}
+        {tapHint}
         <button className="boot-skip" onClick={() => setStage('login')}>
           Skip
         </button>

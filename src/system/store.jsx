@@ -44,7 +44,7 @@ const defaultSettings = {
   customCursor: true,
   screensaver: true,
   clickSounds: true,
-  uiSounds: false, // subtle sound effects, off until the visitor turns them on
+  uiSounds: true, // subtle sound effects, on by default; Settings → Sound turns them off
   dynamicWp: true,
   wpPicked: false, // true once the visitor chooses a wallpaper; until then it follows the time of day
 }
@@ -52,6 +52,12 @@ const defaultSettings = {
 function loadSettings() {
   try {
     const saved = { ...defaultSettings, ...JSON.parse(localStorage.getItem(SETTINGS_KEY)) }
+    // Older visits saved uiSounds: false back when sounds were off by default. Switch them on once;
+    // after that the visitor's own choice in Settings is kept.
+    if (!localStorage.getItem('tos.soundsDefaultOn')) {
+      saved.uiSounds = true
+      localStorage.setItem('tos.soundsDefaultOn', '1')
+    }
     if (saved.wallpaper === 'live') saved.wallpaper = defaultSettings.wallpaper
     if (!saved.wpPicked) saved.wallpaper = 'auto' // nobody picked one yet: follow the clock
     return saved
@@ -179,6 +185,15 @@ export function SystemProvider({ children }) {
     localStorage.setItem(SETTINGS_KEY, JSON.stringify(state.settings))
     setAudio({ muted: state.settings.muted, volume: state.settings.volume / 100, effects: !!state.settings.uiSounds })
   }, [state.settings])
+
+  // Open / close sounds for every window, however it was opened or closed.
+  const winCount = useRef(state.windows.length)
+  useEffect(() => {
+    const n = state.windows.length
+    if (n > winCount.current) sounds.open()
+    else if (n < winCount.current) sounds.close()
+    winCount.current = n
+  }, [state.windows.length])
 
   const api = useMemo(() => {
     const toast = (title, body, opts = {}) => {

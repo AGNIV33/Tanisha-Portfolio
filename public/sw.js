@@ -1,5 +1,5 @@
 // Simple offline support: cache the app shell, then serve cache-first for same-origin GETs.
-const CACHE = 'tanisha-os-v2' // bump this to force every visitor onto the newest build
+const CACHE = 'tanisha-os-v3' // bump this to force every visitor onto the newest build
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['/', '/index.html', '/icon.svg', '/manifest.webmanifest'])))
   self.skipWaiting()
