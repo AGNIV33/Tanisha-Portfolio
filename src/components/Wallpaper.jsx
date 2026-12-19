@@ -104,8 +104,6 @@ function useTimeOfDay(on) {
   return t
 }
 
-const NIGHT_STARS = STARS.slice(0, 45)
-
 function Wallpaper() {
   const { state } = useSystem()
   const auto = state.settings.wallpaper === 'auto'
@@ -120,11 +118,6 @@ function Wallpaper() {
     return (
       <div className={'wallpaper' + (night ? ' wp-night' : '')} data-time={auto ? tod : undefined} style={{ background: `#222 url(${wp.thumb}) center / cover` }}>
         <img key={wp.id} className="wp-photo" src={wp.img} alt="" decoding="async" onLoad={(e) => e.currentTarget.classList.add('ready')} />
-        {night && (
-          <div className="wp-night-sky" aria-hidden="true">
-            {NIGHT_STARS.map((st, i) => <i key={i} style={{ left: st.x + '%', top: st.y * 0.6 + '%', width: st.s, height: st.s, animationDelay: st.d + 's' }} />)}
-          </div>
-        )}
         {!auto && state.settings.dynamicWp && !wp.noTint && <Tint />}
       </div>
     )
