@@ -920,6 +920,8 @@ button.mcc-t:active { transform: scale(.95); }
 .np:hover .np-x, .np-mobile .np-x { opacity: .8; }
 .np-mobile { position: relative; left: auto; bottom: auto; width: 100%; margin-bottom: 14px; cursor: pointer; border-radius: 24px; padding: 12px 14px 12px 12px; }
 .np-mobile .np-art { width: 56px; height: 56px; border-radius: 14px; }
+.np-panel { position: relative; left: auto; bottom: auto; width: 100%; box-sizing: border-box; flex: none; cursor: pointer; border-radius: 20px; }
+.np-panel .np-x { opacity: .7; }
 .m-app-bg { visibility: hidden; pointer-events: none; animation: none !important; z-index: -1; }
 html:not(.custom-cursor) .np { cursor: default; }
 @keyframes np-eq { from { height: 25%; } to { height: 100%; } }

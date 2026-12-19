@@ -6,16 +6,18 @@ import { useSystem } from '../system/store'
 const POS_KEY = 'tos.npPos'
 
 // Small liquid-glass "Now Playing" widget. Shows only while a YouTube or Spotify embed
-// in Safari is playing (or paused after playing). variant: 'desk' (draggable) | 'mobile'.
+// in Safari is playing (or paused after playing).
+// variant: 'desk' (draggable) | 'mobile' (phone home screen) | 'panel' (Notification Center).
 export default function NowPlaying({ variant = 'desk' }) {
   const m = useMedia()
-  const { dispatch } = useSystem()
+  const { dispatch, ui } = useSystem()
   const [pos, setPos] = useState(() => { try { return JSON.parse(localStorage.getItem(POS_KEY)) } catch { return null } })
   const drag = useRef(null)
   if (!m) return null
 
   const openSource = () => {
     if (drag.current?.moved) return
+    if (variant === 'panel') ui({ widgets: false })
     if (m.winId) dispatch({ type: 'focus', id: m.winId })
     window.dispatchEvent(new CustomEvent('tos:sf-tab', { detail: { winId: m.winId, tabId: m.tabId } }))
   }

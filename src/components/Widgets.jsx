@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { MapPin, Users, X } from 'lucide-react'
 import AppIcon from './AppIcon'
+import NowPlaying from './NowPlaying'
 import { profile } from '../data/profile'
 import { useSystem } from '../system/store'
 
@@ -115,6 +116,7 @@ function History() {
 export function WidgetStack({ visitors, notifications }) {
   return (
     <>
+      {notifications && <NowPlaying variant="panel" />}
       {notifications && <History />}
       <div className="w-pair">
         <AnalogClock />
