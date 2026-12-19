@@ -28,8 +28,8 @@ export const APPS = {
   settings: { title: 'System Settings', icon: Settings, grad: ['#bdc3c7', '#6c7a89'], load: () => import('./SettingsApp'), size: [800, 560], words: ['settings', 'preferences', 'wallpaper'] },
   terminal: { title: 'Terminal', icon: SquareTerminal, grad: ['#3a3a3c', '#000'], load: () => import('./TerminalApp'), size: [680, 440], words: ['terminal', 'console', 'shell'] },
   trash: { title: 'Bin', icon: Trash2, grad: ['#d7dde8', '#8e9eab'], load: () => import('./TrashApp'), size: [700, 460], words: ['trash', 'bin', 'recycle', 'failed'] },
-  youtube: { title: 'YouTube', icon: Music, grad: ['#ff4e45', '#d40000'], link: 'https://www.youtube.com', words: ['youtube', 'yt', 'videos'] },
-  spotify: { title: 'Spotify', icon: Music, grad: ['#1ed760', '#0b7a35'], link: 'https://open.spotify.com', words: ['spotify', 'songs', 'playlist'] },
+  youtube: { title: 'YouTube', icon: Music, grad: ['#ff4e45', '#d40000'], alias: { app: 'safari', props: { url: 'https://www.youtube.com' } }, words: ['youtube', 'yt', 'videos'] },
+  spotify: { title: 'Spotify', icon: Music, grad: ['#1ed760', '#0b7a35'], alias: { app: 'safari', props: { url: 'https://open.spotify.com' } }, words: ['spotify', 'songs', 'playlist'] },
   resume: { title: 'Resume', icon: FileText, grad: ['#e0e0e0', '#9e9e9e'], special: 'recruiter', words: ['resume', 'cv', 'recruiter'] },
 }
 

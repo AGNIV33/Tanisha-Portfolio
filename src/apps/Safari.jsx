@@ -18,11 +18,37 @@ const BOOKMARKS = [
 
 const FAVORITES = [
   ...BOOKMARKS,
-  { name: 'YouTube', url: 'https://www.youtube.com', color: '#ff0000', icon: '▶', external: true },
-  { name: 'Spotify', url: 'https://open.spotify.com', color: '#1db954', icon: '♫', external: true },
+  { name: 'YouTube', url: 'https://www.youtube.com', color: '#ff0000', icon: '▶' },
+  { name: 'Spotify', url: 'https://open.spotify.com', color: '#1db954', icon: '♫' },
   { name: 'Example', url: 'https://example.com', color: '#5856d6' },
   ...p.projects.filter((x) => x.url).map((x) => ({ name: x.name, url: x.url, color: x.color[0] })),
   ...p.socials.map((s) => ({ name: s.label, url: s.url, color: '#0a66c2', external: true })),
+]
+
+// The YouTube and Spotify home pages can't be shown inside another site, so Safari draws its own
+// home page for each, and every video / playlist on it plays right here in the embedded player.
+const YT_VIDEOS = [
+  { id: 'rFZHOHl-L8A', title: 'Lofi radio, chill beats', ch: 'Lofi Girl', live: true },
+  { id: '4t4AQ15yj1M', title: 'Christmas lofi radio ❄', ch: 'Lofi Girl', live: true },
+  { id: 'kJQP7kiw5Fk', title: 'Despacito', ch: 'Luis Fonsi ft. Daddy Yankee' },
+  { id: 'JGwWNGJdvx8', title: 'Shape of You', ch: 'Ed Sheeran' },
+  { id: '9bZkp7q19f0', title: 'Gangnam Style', ch: 'PSY' },
+  { id: 'dQw4w9WgXcQ', title: 'Never Gonna Give You Up', ch: 'Rick Astley' },
+  { id: 'fJ9rUzIMcZQ', title: 'Bohemian Rhapsody', ch: 'Queen' },
+  { id: 'hT_nvWreIhg', title: 'Counting Stars', ch: 'OneRepublic' },
+  { id: 'RgKAFK5djSk', title: 'See You Again', ch: 'Wiz Khalifa ft. Charlie Puth' },
+  { id: 'OPf0YbXqDm0', title: 'Uptown Funk', ch: 'Mark Ronson ft. Bruno Mars' },
+  { id: 'CevxZvSJLk8', title: 'Roar', ch: 'Katy Perry' },
+]
+const SP_LISTS = [
+  { id: '37i9dQZF1DXcBWIGoYBM5M', name: "Today's Top Hits", color: '#1db954' },
+  { id: '37i9dQZF1DWWQRwui0ExPn', name: 'lofi beats', color: '#8c67ab' },
+  { id: '37i9dQZF1DX4sWSpwq3LiO', name: 'Peaceful Piano', color: '#4a7c9b' },
+  { id: '37i9dQZF1DX0XUfTFmNBRM', name: 'Hot Hits Hindi', color: '#e8115b' },
+  { id: '37i9dQZF1DX0XUsuxWHRQd', name: 'RapCaviar', color: '#e13300' },
+  { id: '37i9dQZF1DWXRqgorJj26U', name: 'Rock Classics', color: '#b49bc8' },
+  { id: '37i9dQZF1DX4WYpdgoIcn6', name: 'Chill Hits', color: '#27856a' },
+  { id: '37i9dQZF1DX4SBhb3fqCJd', name: 'Are & Be', color: '#8d67ab' },
 ]
 
 // Big sites that refuse to be shown inside another website. We show a clean card instead of a blank page.
@@ -63,12 +89,12 @@ function resolve(url) {
     if (list) q.set('list', list)
     if (id && id !== 'videoseries') return { kind: 'youtube', id, src: `https://www.youtube.com/embed/${id}?${q}`, label: 'YouTube' }
     if (list) return { kind: 'youtube', src: `https://www.youtube.com/embed/videoseries?${q}`, label: 'YouTube' }
-    return { kind: 'blocked', host: 'youtube.com', label: 'YouTube', tip: 'yt' }
+    return { kind: 'ythome', label: 'YouTube', q: u.searchParams.get('search_query') || '' }
   }
   if (h === 'open.spotify.com') {
     const m = u.pathname.match(/(track|album|playlist|episode|show|artist)\/([A-Za-z0-9]+)/)
     if (m) return { kind: 'spotify', uri: `spotify:${m[1]}:${m[2]}`, label: 'Spotify', link: url }
-    return { kind: 'blocked', host: h, label: 'Spotify', tip: 'sp' }
+    return { kind: 'sphome', label: 'Spotify' }
   }
   if (h === 'vimeo.com') {
     const m = u.pathname.match(/^\/(\d+)/)
@@ -117,7 +143,12 @@ export default function Safari({ win, sys }) {
   }
 
   useEffect(() => {
-    if (win.props?.url) go(win.props.url)
+    const u = win.props?.url
+    if (!u) return
+    if (!url) return go(u) // empty tab: use it
+    const t = newTab(toUrl(u)) // otherwise open it in a new tab, like a real browser
+    setTabs((ts) => [...ts, t])
+    setActive(t.id)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [win.nonce])
   useEffect(() => setInput(url), [url, tab.id])
@@ -193,6 +224,8 @@ function TabPage({ tab, on, winId, go }) {
       {r.kind === 'blocked' && <Blocked r={r} url={url} />}
       {r.kind === 'youtube' && <YouTube key={r.src + tab.reload} r={r} url={url} mkey={mkey} winId={winId} tabId={tab.id} />}
       {r.kind === 'spotify' && <Spotify key={r.uri + tab.reload} r={r} mkey={mkey} winId={winId} tabId={tab.id} />}
+      {r.kind === 'ythome' && <YtHome q={r.q} go={go} />}
+      {r.kind === 'sphome' && <SpHome go={go} />}
       {r.kind === 'page' && <Page key={r.src + tab.reload} r={r} url={url} />}
     </div>
   )
@@ -205,7 +238,7 @@ function StartPage({ go }) {
       <h2>Favorites</h2>
       <div className="sf-favs">
         {FAVORITES.map((f) => (
-          <button key={f.name} onClick={() => (f.external ? window.open(f.url, '_blank', 'noopener') : go(f.url))}>
+          <button key={f.name} onClick={() => (f.external ? window.open(f.url, '_blank') : go(f.url))}>
             <span style={{ background: f.color }}>{f.icon || f.name[0]}</span>
             {f.name}
           </button>
@@ -219,6 +252,75 @@ function StartPage({ go }) {
       <div className="sf-note">
         <b>Good to know</b>
         <p>YouTube videos, Spotify songs, Wikipedia, maps (type <i>map Paris</i>), Vimeo and CodePen open right here. While music plays, a Now Playing widget shows on the home screen. Sites like Google, GitHub or Instagram don't allow being shown inside other sites, so they open in a new tab.</p>
+      </div>
+    </div>
+  )
+}
+
+function YtHome({ q, go }) {
+  const [txt, setTxt] = useState(q)
+  const f = txt.trim().toLowerCase()
+  const list = f ? YT_VIDEOS.filter((v) => (v.title + ' ' + v.ch).toLowerCase().includes(f)) : YT_VIDEOS
+  const submit = (e) => {
+    e.preventDefault()
+    const t = txt.trim()
+    if (/youtu\.?be/i.test(t)) go(t) // a pasted video link plays right here
+  }
+  return (
+    <div className="yt-home scroll">
+      <form className="yt-top" onSubmit={submit}>
+        <span className="yt-logo"><b>▶</b>YouTube</span>
+        <input value={txt} onChange={(e) => setTxt(e.target.value)} placeholder="Search, or paste a YouTube link" />
+        <button className="yt-go" aria-label="Search"><Search size={16} /></button>
+      </form>
+      <div className="yt-grid">
+        {list.map((v) => (
+          <button key={v.id} className="yt-card" onClick={() => go(`https://www.youtube.com/watch?v=${v.id}`)}>
+            <span className="yt-thumb">
+              <img src={`https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`} alt="" loading="lazy" />
+              {v.live && <i>LIVE</i>}
+            </span>
+            <b>{v.title}</b>
+            <small>{v.ch}</small>
+          </button>
+        ))}
+      </div>
+      {f && !/youtu\.?be/i.test(f) && (
+        <p className="yt-more">
+          {list.length ? 'Want something else?' : `Nothing here for "${txt.trim()}".`} Copy any video's link from YouTube and paste it above, it plays right here.{' '}
+          <a href={`https://www.youtube.com/results?search_query=${encodeURIComponent(txt.trim())}`} target="_blank" rel="noreferrer">Search on YouTube ↗</a>
+        </p>
+      )}
+    </div>
+  )
+}
+
+function SpHome({ go }) {
+  const [thumbs, setThumbs] = useState({})
+  const [txt, setTxt] = useState('')
+  useEffect(() => {
+    let dead = false
+    SP_LISTS.forEach((l) => spotifyMeta(`https://open.spotify.com/playlist/${l.id}`).then((m) => !dead && m?.thumb && setThumbs((t) => ({ ...t, [l.id]: m.thumb }))))
+    return () => { dead = true }
+  }, [])
+  const hour = new Date().getHours()
+  return (
+    <div className="sp-home scroll">
+      <h2>{hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'}</h2>
+      <form className="sp-paste" onSubmit={(e) => { e.preventDefault(); /spotify/i.test(txt) && go(txt.trim()) }}>
+        <Search size={15} />
+        <input value={txt} onChange={(e) => setTxt(e.target.value)} placeholder="Paste a Spotify song, album or playlist link" />
+      </form>
+      <div className="sp-grid">
+        {SP_LISTS.map((l) => (
+          <button key={l.id} className="sp-card" onClick={() => go(`https://open.spotify.com/playlist/${l.id}`)}>
+            <span className="sp-cover" style={{ background: l.color }}>
+              {thumbs[l.id] ? <img src={thumbs[l.id]} alt="" /> : <Music2 size={28} />}
+            </span>
+            <b>{l.name}</b>
+            <small>Playlist · Spotify</small>
+          </button>
+        ))}
       </div>
     </div>
   )

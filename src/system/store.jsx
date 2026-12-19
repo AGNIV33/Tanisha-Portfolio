@@ -181,13 +181,6 @@ export function SystemProvider({ children }) {
     const open = (id, props) => {
       const app = APPS[id]
       if (!app) return
-      if (app.link) {
-        // YouTube / Spotify shortcuts open the real site in a new tab. If the browser blocks the popup,
-        // fall back to Safari, which shows an "Open in new tab" link (a real link is never blocked).
-        const w = window.open(app.link, '_blank')
-        if (w) { try { w.opener = null } catch { /* ignore */ } return }
-        return dispatch({ type: 'open', app: 'safari', props: { url: app.link } })
-      }
       if (app.special === 'recruiter') return dispatch({ type: 'ui', patch: { recruiter: true } })
       if (app.alias) return dispatch({ type: 'open', app: app.alias.app, props: { ...app.alias.props, ...props } })
       dispatch({ type: 'open', app: id, props })
