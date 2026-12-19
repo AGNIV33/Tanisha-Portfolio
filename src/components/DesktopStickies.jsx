@@ -1,9 +1,12 @@
 import { X } from 'lucide-react'
 import { layout, useLayout } from '../system/layout'
+import './DesktopStickies.css'
 
 const COLORS = ['#fff59d', '#ffcdd2', '#c8e6c9', '#bbdefb', '#e1bee7', '#ffe0b2']
+// A small, steady tilt per note (between -4 and 4 degrees) so each one looks hand-stuck.
+const tilt = (id) => { let h = 0; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) | 0; return (Math.abs(h) % 9) - 4 || 2 }
 
-// Sticky notes that live on the desktop: drag by the top strip, resize from the corner, edit the text in place.
+// Sticky notes that live on the desktop, taped on and slightly tilted: drag by the top strip, resize from the corner, edit the text in place.
 export default function DesktopStickies() {
   const { stickies } = useLayout()
   const drag = (e, s) => {
@@ -42,7 +45,7 @@ export default function DesktopStickies() {
   return (
     <div className="desk-stickies">
       {stickies.map((s) => (
-        <div key={s.id} className="dsticky" style={{ left: s.x, top: s.y, width: s.w, height: s.h, background: s.color }}>
+        <div key={s.id} className="dsticky" style={{ left: s.x, top: s.y, width: s.w, height: s.h, background: s.color, '--rot': `${s.rot ?? tilt(s.id)}deg` }}>
           <div className="ds-top" onPointerDown={(e) => drag(e, s)}>
             <button className="ds-x" onClick={() => layout.removeSticky(s.id)} aria-label="Delete note"><X size={11} /></button>
             <span className="ds-dots">

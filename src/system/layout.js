@@ -23,13 +23,34 @@ const defaults = () => ({
   dock: [...DOCK_APPS],
   desk: [...DESKTOP_ICONS],
   widgets: wdefaults(),
-  stickies: [],
+  stickies: [welcomeSticky()],
+  welcomeNote: true,
+})
+// Sits left of the desktop icons, clear of the widget column on the left.
+const welcomeSticky = () => ({
+  id: 'welcome',
+  x: Math.max(360, (typeof innerWidth === 'number' ? innerWidth : 1280) - 470),
+  y: 74,
+  w: 210,
+  h: 190,
+  rot: -3,
+  color: '#fff59d',
+  text: 'Thanks for stopping by! Leave a note, say hi, or share some feedback. 💛',
+  from: 'Tanisha',
 })
 const load = () => {
   try {
-    const d = { ...defaults(), ...JSON.parse(localStorage.getItem(KEY) || '{}') }
+    const saved = JSON.parse(localStorage.getItem(KEY) || '{}')
+    const d = { ...defaults(), ...saved }
     // Fill in any widget that was saved by an older version (or is new).
     d.widgets = Object.fromEntries(WIDGETS.map((k) => [k, d.widgets?.[k]?.w ? d.widgets[k] : wdefaults()[k]]))
+    // Pin Tanisha's welcome note to the desktop once (taped on, a little tilted). If deleted, it stays deleted.
+    if (saved.stickies && !saved.welcomeNote) {
+      // Skip if the visitor already dragged this same note out of the Guestbook.
+      const has = saved.stickies.some((x) => x.text?.startsWith('Thanks for stopping by'))
+      if (!has) d.stickies = [welcomeSticky(), ...saved.stickies]
+      d.welcomeNote = true
+    }
     return d
   } catch { return defaults() }
 }

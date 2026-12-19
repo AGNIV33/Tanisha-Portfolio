@@ -1,0 +1,33 @@
+/* Desktop sticky notes: a little tilted, held on by a strip of sellotape. */
+.desk-stickies .dsticky {
+  transform: rotate(var(--rot, -2deg));
+  transform-origin: 50% 0;
+  border-radius: 2px 2px 4px 14px / 2px 2px 4px 6px;
+  box-shadow: 0 14px 22px -8px rgba(0,0,0,.45), 0 2px 4px rgba(0,0,0,.18);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.desk-stickies .dsticky:hover,
+.desk-stickies .dsticky:focus-within {
+  transform: rotate(calc(var(--rot, -2deg) * .5)) translateY(-2px);
+  box-shadow: 0 20px 28px -10px rgba(0,0,0,.5), 0 2px 4px rgba(0,0,0,.18);
+}
+/* the tape */
+.desk-stickies .dsticky::before {
+  content: '';
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  width: 78px;
+  height: 24px;
+  transform: translateX(-50%) rotate(calc(var(--rot, -2deg) * -1 + 1deg));
+  background: linear-gradient(180deg, rgba(255,255,255,.62), rgba(235,235,225,.48));
+  box-shadow: 0 1px 2px rgba(0,0,0,.14);
+  backdrop-filter: blur(1px);
+  -webkit-backdrop-filter: blur(1px);
+  /* torn, zig-zag ends like real tape */
+  clip-path: polygon(0 8%, 4% 0, 96% 4%, 100% 14%, 97% 30%, 100% 48%, 97% 66%, 100% 84%, 96% 100%, 3% 96%, 0 82%, 3% 64%, 0 46%, 3% 28%);
+  pointer-events: none;
+  z-index: 2;
+}
+/* the top strip stays the drag handle, but looks like plain paper */
+.desk-stickies .ds-top { background: transparent; }

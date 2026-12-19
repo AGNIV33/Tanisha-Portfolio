@@ -6,6 +6,8 @@ import AppIcon from './AppIcon'
 import QuickLook from './QuickLook'
 import MobileControlCenter from './MobileControlCenter'
 import { WidgetStack } from './Widgets'
+import NowPlaying from './NowPlaying'
+import { useMedia } from '../system/media'
 import { Clock, useVoice } from './MenuBar'
 import { APPS, getComponent } from '../apps/registry'
 import { shareLink, useSystem } from '../system/store'
@@ -21,7 +23,10 @@ export default function MobileShell({ visitors }) {
   const [cc, setCc] = useState(false)
   const { listening, run } = useVoice()
   const top = state.windows.reduce((m, w) => (!w.minimized && w.z > (m?.z || 0) ? w : m), null)
-  const Comp = top && getComponent(top.app)
+  // Safari is kept alive in the background (minimized, not closed) so YouTube / Spotify keep playing
+  const leave = (w) => dispatch({ type: w.app === 'safari' ? 'minimize' : 'close', id: w.id })
+  const shown = state.windows.filter((w) => w.id === top?.id || w.app === 'safari')
+  const np = useMedia()
 
   // iOS-style pager: [Today widgets] [Home page 1] [Home page 2 ...] with dots, icons never run under the dock.
   const pagesRef = useRef(null)
@@ -36,7 +41,7 @@ export default function MobileShell({ visitors }) {
     el.scrollLeft = el.clientWidth // start on Home, Today is one swipe to the left
     return () => ro?.disconnect()
   }, [])
-  const rows1 = Math.max(1, Math.floor((H - HERO_H - 24) / ROW_H))
+  const rows1 = Math.max(1, Math.floor((H - HERO_H - (np ? 84 : 0) - 24) / ROW_H))
   const rowsN = Math.max(1, Math.floor((H - 24) / ROW_H))
   const pages = []
   let i = 0
@@ -52,8 +57,8 @@ export default function MobileShell({ visitors }) {
     const s0 = swipe.current; swipe.current = null
     if (!s0 || !top) return
     const dx = e.clientX - s0.x, dy = e.clientY - s0.y
-    if (dy < -50 && Math.abs(dx) < 80) dispatch({ type: 'close', id: top.id })
-    else if (s0.x < 28 && dx > 70 && Math.abs(dy) < 60) dispatch({ type: 'close', id: top.id })
+    if (dy < -50 && Math.abs(dx) < 80) leave(top)
+    else if (s0.x < 28 && dx > 70 && Math.abs(dy) < 60) leave(top)
   }
   // swipe down from the top-right of the status bar opens Control Center
   const stDown = useRef(null)
@@ -84,7 +89,7 @@ export default function MobileShell({ visitors }) {
       <div className="m-pages" ref={pagesRef} onScroll={onScroll}>
         <section className="m-page m-today">
           <h2>Today</h2>
-          <div className="m-widgets"><WidgetStack visitors={visitors} /></div>
+          <div className="m-widgets"><NowPlaying variant="mobile" /><WidgetStack visitors={visitors} /></div>
         </section>
         {pages.map((ids, n) => (
           <section className="m-page" key={n}>
@@ -101,6 +106,7 @@ export default function MobileShell({ visitors }) {
                 </div>
               </div>
             )}
+            {n === 0 && <NowPlaying variant="mobile" />}
             <div className="m-grid">
               {ids.map((id) => (
                 <button key={id} className="app-tile" onClick={() => open(id)}>
@@ -125,23 +131,28 @@ export default function MobileShell({ visitors }) {
         ))}
       </div>
 
-      {top && (
-        <div className={`m-app app-${top.app}`} key={top.id} onPointerDown={down} onPointerUp={up}>
-          <div className="m-app-bar">
-            <button onClick={() => dispatch({ type: 'close', id: top.id })}><ChevronLeft size={20} /> Home</button>
-            <b>{top.app === 'finder' && top.props?.path ? top.props.path : top.title}</b>
-            <button onClick={async () => toast('Link copied 🔗', await shareLink(top.props?.path === 'Projects' ? 'projects' : top.app), { silent: true, app: 'safari' })} aria-label="Share"><Share size={17} /></button>
+      {/* one keyed list, so Safari is never remounted when it moves to the background */}
+      {shown.map((w) => {
+        const isTop = w.id === top?.id
+        const C = getComponent(w.app)
+        return (
+          <div className={`m-app app-${w.app}${isTop ? '' : ' m-app-bg'}`} key={w.id} aria-hidden={!isTop} onPointerDown={isTop ? down : undefined} onPointerUp={isTop ? up : undefined}>
+            <div className="m-app-bar">
+              <button onClick={() => leave(w)}><ChevronLeft size={20} /> Home</button>
+              <b>{w.app === 'finder' && w.props?.path ? w.props.path : w.title}</b>
+              <button onClick={async () => toast('Link copied 🔗', await shareLink(w.props?.path === 'Projects' ? 'projects' : w.app), { silent: true, app: 'safari' })} aria-label="Share"><Share size={17} /></button>
+            </div>
+            <div className="window-body">
+              <AppBoundary key={w.id}>
+                <Suspense fallback={<div className="app-loading"><div className="spinner" /></div>}>
+                  {C && <C win={w} sys={sys} />}
+                </Suspense>
+              </AppBoundary>
+            </div>
+            <div className="m-home-bar" onClick={() => leave(w)} />
           </div>
-          <div className="window-body">
-            <AppBoundary key={top.id}>
-              <Suspense fallback={<div className="app-loading"><div className="spinner" /></div>}>
-                {Comp && <Comp win={top} sys={sys} />}
-              </Suspense>
-            </AppBoundary>
-          </div>
-          <div className="m-home-bar" onClick={() => dispatch({ type: 'close', id: top.id })} />
-        </div>
-      )}
+        )
+      })}
 
       {cc && (
         <>

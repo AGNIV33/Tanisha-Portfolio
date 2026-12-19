@@ -7,6 +7,7 @@ import ControlCenter from './ControlCenter'
 import Widgets from './Widgets'
 import DesktopWidgets from './DesktopWidgets'
 import DesktopStickies from './DesktopStickies'
+import NowPlaying from './NowPlaying'
 import { layout, useLayout } from '../system/layout'
 import QuickLook from './QuickLook'
 import Launchpad from './Launchpad'
@@ -142,6 +143,7 @@ export default function Desktop({ visitors }) {
 
       <DesktopWidgets />
       <DesktopStickies />
+      <NowPlaying />
 
       <div className="windows">
         {state.windows.map((w) => (
