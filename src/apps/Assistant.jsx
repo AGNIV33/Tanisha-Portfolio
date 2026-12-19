@@ -17,7 +17,7 @@ function localAnswer(q) {
   if (/educat|study|college|university|degree|school/.test(t)) return list(p.education.map((e) => `${e.title}, ${e.org} (${e.period})`))
   if (/contact|email|reach|hire|mail/.test(t)) return `You can email ${p.firstName} at ${p.email}, or use the Mail app here. The Calendar app shows when she's free to chat.`
   if (/open to|available|looking|opportunit/.test(t)) return `Yes! ${p.firstName} is open to: ${p.openTo}.`
-  if (/certif|course|badge/.test(t)) return list(p.certificates.map((c) => `${c.name} · ${c.issuer} (${c.date})`))
+  if (/certif|course|badge/.test(t)) return list(p.certificates.map((c) => `${c.name} · ${c.issuer}`))
   if (/achiev|award|win|won/.test(t)) return list(p.achievements)
   if (/where|location|live|from/.test(t)) return `${p.firstName} is based in ${p.location}.`
   if (/hobby|fun|free time|like/.test(t)) return `Peek at the Photos app for her photography, and the Music app for her favourite tunes. 🎶`
@@ -30,7 +30,7 @@ function localAnswer(q) {
 function cardsFor(q) {
   const t = q.toLowerCase()
   if (/project|built|work on/.test(t)) return p.projects.map((x) => ({ app: 'projects', title: x.name, sub: x.category + ' · ' + x.year, open: 'projects' }))
-  if (/certif|course|badge/.test(t)) return p.certificates.map((c) => ({ app: 'certificates', title: c.name, sub: c.issuer + ' · ' + c.date, open: 'certificates' }))
+  if (/certif|course|badge/.test(t)) return p.certificates.map((c) => ({ app: 'certificates', title: c.name, sub: c.issuer, open: 'certificates' }))
   if (/contact|email|reach|hire|mail/.test(t)) return [{ app: 'mail', title: 'Write an email', sub: p.email, open: 'mail' }, { app: 'calendar', title: 'See availability', sub: 'Calendar', open: 'calendar' }]
   return []
 }

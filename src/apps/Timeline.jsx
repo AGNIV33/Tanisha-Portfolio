@@ -3,13 +3,20 @@ import { GraduationCap, Briefcase, Flag, Rocket } from 'lucide-react'
 import { profile as p } from '../data/profile'
 
 // Education + work history as a journey, newest at the top
+// newest first: the end of a period like "Apr 2025 – Jul 2025" or "2023"
+const when = (e) => {
+  const end = e.period.split('–').pop().trim()
+  const year = +(end.match(/\d{4}/)?.[0] || 0)
+  const month = 'JanFebMarAprMayJunJulAugSepOctNovDec'.indexOf(end.slice(0, 3))
+  return year * 12 + (month < 0 ? 6 : month / 3)
+}
+
 export default function Timeline() {
   const ref = useRef(null)
   const steps = [
     { title: "What's next?", org: 'Maybe your team!', period: 'Future', detail: p.openTo, kind: 'next' },
-    ...p.experience.map((e) => ({ ...e, kind: 'work' })),
-    ...p.education.map((e) => ({ ...e, kind: 'edu' })),
-    { title: 'The journey begins', org: p.location, period: 'Start', detail: 'A curious kid who loved taking things apart.', kind: 'start' },
+    ...[...p.experience.map((e) => ({ ...e, kind: 'work' })), ...p.education.map((e) => ({ ...e, kind: 'edu' }))].sort((a, b) => when(b) - when(a)),
+    { title: 'The journey begins', org: 'Akola, India', period: 'Start', detail: 'School days in Akola.', kind: 'start' },
   ]
   useEffect(() => {
     const root = ref.current

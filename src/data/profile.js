@@ -1,86 +1,69 @@
 // ─────────────────────────────────────────────────────────────
-//  ALL of Tanisha's details live in this one file.
-//  Swap the placeholder text below with the real resume and the
-//  whole site (apps, AI assistant, recruiter view) updates.
+//  ALL of Tanisha's details live in this one file (taken from her resume).
+//  Edit here and the whole site (apps, AI assistant, recruiter view) updates.
+//  Phone number and age are deliberately left off the public site.
 // ─────────────────────────────────────────────────────────────
 
 export const profile = {
   name: 'Tanisha Somani',
   firstName: 'Tanisha',
   pronouns: 'she/her',
-  role: 'BBA Graduate', // Bachelor of Business Administration (field of specialisation to be confirmed)
-  tagline: 'A BBA graduate who loves turning business ideas into clear plans and real results.', // PLACEHOLDER
-  location: 'India', // PLACEHOLDER (also used for weather fallback)
+  role: 'BBA Graduate',
+  tagline: 'BBA graduate with hands-on experience in finance, operations and marketing, and a National B-Plan competition winner.',
+  location: 'India', // also used for the weather fallback
   coords: { lat: 19.076, lon: 72.8777 }, // PLACEHOLDER: weather fallback location (Mumbai)
-  email: 'tanisha@example.com', // PLACEHOLDER
+  email: 'tanisharsomani@gmail.com',
   phone: '', // optional
   avatar: '/tanisha.webp', // Tanisha's photo (public/tanisha.webp)
   avatarSm: '/tanisha-sm.webp', // small face crop for tiny circles
   resumePdf: '', // put resume PDF in /public (e.g. '/Tanisha_Somani_Resume.pdf')
-  openTo: 'Graduate trainee roles, internships and entry-level business roles', // PLACEHOLDER
+  openTo: 'Graduate trainee roles, internships and entry-level business roles',
 
   about: [
-    "Hi, I'm Tanisha! I'm a BBA graduate, and this is my little corner of the internet, built to feel like a computer you can explore.", // PLACEHOLDER
-    'I enjoy marketing, management and understanding how businesses really work, and I care about getting the details right and working well with people.', // PLACEHOLDER
+    "Hi, I'm Tanisha! I'm a BBA graduate from Symbiosis Skills and Professional University, Pune, and this is my little corner of the internet, built to feel like a computer you can explore.",
+    "I've interned in financial analysis, operations strategy and social media, led PR for my student council, and won a national B-plan competition at IIM Lucknow. Outside work I'm a trained Kathak dancer.",
     'Click around: every app on this desktop tells you something about me.',
   ],
 
   socials: [
-    { label: 'LinkedIn', url: 'https://www.linkedin.com/' }, // PLACEHOLDER
-    { label: 'GitHub', url: 'https://github.com/' }, // PLACEHOLDER
-    { label: 'Instagram', url: 'https://www.instagram.com/' }, // PLACEHOLDER
+    { label: 'LinkedIn', url: 'https://www.linkedin.com/in/tanisha-somani-b04588307/' },
   ],
 
   skills: {
-    // PLACEHOLDER: replace with the real skills from the resume
-    Business: ['Marketing', 'Management', 'Finance basics', 'Operations'],
-    Analytics: ['MS Excel', 'Data analysis', 'Market research', 'Presentations'],
-    Tools: ['MS Office', 'Canva', 'Notion', 'Google Workspace'],
-    Soft: ['Communication', 'Leadership', 'Problem solving', 'Teamwork'],
+    Finance: ['Financial research', 'Financial forecasting', 'Investor pitch decks', 'ROI analysis'],
+    Marketing: ['Digital campaigns', 'SEO', 'Marketing analytics', 'Social media'],
+    Operations: ['Inventory optimisation (EOQ)', 'KPI dashboards', 'Recruitment & onboarding', 'Survey analysis'],
+    Leadership: ['Public relations', 'Event management', 'Sponsorships', 'Mentoring'],
   },
 
   education: [
-    // PLACEHOLDER
-    {
-      title: 'Bachelor of Business Administration (BBA)',
-      org: 'Your University',
-      period: '2021 – 2024',
-      detail: 'Specialisation, CGPA, clubs, honours and key subjects go here.',
-    },
-    {
-      title: 'Higher Secondary (Class XII)',
-      org: 'Your School',
-      period: '2019 – 2021',
-      detail: 'Stream, percentage and highlights go here.',
-    },
+    { title: 'Bachelor of Business Administration (BBA)', org: 'Symbiosis Skills and Professional University, Pune', period: '2026', detail: '8.86 CGPA.' },
+    { title: 'Higher Secondary (Class XII)', org: 'Shri Dawale Junior College, Akola', period: '2023', detail: '83.00% (top 15 percentile).' },
+    { title: 'Class X', org: 'Podar International School, Akola', period: '2021', detail: '92.40% (rank 6 of 120+).' },
   ],
 
   experience: [
-    // PLACEHOLDER
-    {
-      title: 'Business Intern',
-      org: 'Company Name',
-      period: 'Jun 2024 – Aug 2024',
-      detail: 'Describe what you worked on, the impact, and the skills you used.',
-    },
-    {
-      title: 'Marketing & Events Volunteer',
-      org: 'College Club',
-      period: '2022 – 2024',
-      detail: 'Organised events, handled outreach and coordinated the team.',
-    },
+    { title: 'Financial Analyst Intern', org: 'Factsheet Inc.', period: 'Apr 2025 – Jul 2025', detail: 'Built 6K+ backlinks and optimised content across 10+ platforms for SEO, mapped outreach for 25+ VC firms, and designed 3-year financial forecasts for investor pitch decks.' },
+    { title: 'HR Intern (live project)', org: 'Shapoorji Pallonji, Science City Patna', period: 'Jan 2025 – Mar 2025', detail: 'Screened and shortlisted resumes, scheduled interviews, managed employee records and reports, and supported new-hire onboarding.' },
+    { title: 'Operations Strategy Intern', org: 'Motorology Transwheel Pvt Ltd', period: 'May 2024 – Jul 2024', detail: 'Automated EOQ-based reordering (30% shorter lead time, 6% cost savings), tracked top SKUs and campaign ROI across 3+ regions, and helped raise revenue by 12%.' },
+    { title: 'Marketing Analyst (live project)', org: 'Google', period: 'Jan 2024 – Feb 2024', detail: 'Built dashboards for spend, impressions and conversions across 5 channels, improving data access by 30%, with a 15% drop in CAC and 20% higher conversion.' },
+    { title: 'Social Media Analyst Intern', org: 'Kudo study', period: 'Jan 2023 – Mar 2023', detail: 'Raised social visibility by 18%, ran 10+ digital campaigns that brought 120+ qualified leads, and built 5+ automated dashboards.' },
+    { title: 'Director of PR', org: 'Student Council', period: '2023', detail: 'Led 15+ campaigns across 5 events (turnout up 40%), led the Barclays tie-up and outreach to 3K+ students, and represented the council at NSE Mumbai.' },
+    { title: 'Coordinator', org: 'College Fest', period: '2023', detail: 'Secured 6 brand sponsors including vivo and Zepto, raising ₹10,00,000+, and drew 1.2K+ attendees across 3 flagship events.' },
+    { title: 'House Captain', org: 'School', period: '2020', detail: 'Directed 25+ inter-house events, led the house to 1st rank and mentored 40+ juniors.' },
+    { title: 'President', org: 'Rotary Interact Club', period: '2019', detail: 'Elected from 1,200 applicants; led 6 initiatives reaching 500+ students, including blood donation and cleaning drives.' },
   ],
 
   projects: [
-    // PLACEHOLDER: each project shows in Finder, the Store and the AI assistant
+    // each project shows in Finder, the Store and the AI assistant
     {
-      id: 'project-one',
-      name: 'Marketing Plan Case Study',
-      category: 'Marketing',
+      id: 'digital-payments',
+      name: 'Digital Payment Adoption Study',
+      category: 'Research',
       year: '2024',
-      summary: 'A full marketing plan for a small brand: audience, positioning and campaign ideas.',
-      description: 'The problem, the research behind it, your recommendations and the result.',
-      tech: ['Market research', 'Branding', 'Canva'],
+      summary: 'A survey study showing that convenience drives digital payment adoption.',
+      description: 'Statistically validated, through analysis of 260+ survey responses, that convenience drives digital payment adoption.',
+      tech: ['Survey analysis', 'Statistics'],
       url: '',
       repo: '',
       color: ['#7f7fd5', '#86a8e7'],
@@ -88,47 +71,38 @@ export const profile = {
       rating: 4.9,
     },
     {
-      id: 'project-two',
-      name: 'Financial Analysis Report',
-      category: 'Finance',
-      year: '2024',
-      summary: 'A look at a company’s numbers: ratios, trends and what they mean.',
-      description: 'The company studied, the method, key findings and your recommendation.',
-      tech: ['MS Excel', 'Ratio analysis'],
-      url: '',
-      repo: '',
-      color: ['#f7797d', '#fbd786'],
-      size: '12 MB',
-      rating: 4.8,
-    },
-    {
-      id: 'project-three',
-      name: 'Startup Business Plan',
-      category: 'Entrepreneurship',
-      year: '2023',
-      summary: 'A group project that took a business idea from pitch to launch plan.',
-      description: 'The idea, the target market, the budget and what you would do next.',
-      tech: ['Business planning', 'Presentation', 'Teamwork'],
+      id: 'elderly-care',
+      name: 'Elderly Care Service Design',
+      category: 'Design Thinking',
+      year: '2022',
+      summary: 'Prototyping service solutions for elderly care with design thinking.',
+      description: 'Led an end-to-end design thinking process to prototype elderly care service solutions using lean mental models.',
+      tech: ['Design thinking', 'Service prototyping'],
       url: '',
       repo: '',
       color: ['#11998e', '#38ef7d'],
-      size: '48 MB',
-      rating: 4.7,
+      size: '18 MB',
+      rating: 4.8,
     },
   ],
 
   certificates: [
-    // PLACEHOLDER: put images in /public/certificates and set `image`
-    { name: 'Digital Marketing Fundamentals', issuer: 'Google', date: '2024', image: '', url: '', color: '#4285f4' },
-    { name: 'Excel for Business', issuer: 'Coursera', date: '2023', image: '', url: '', color: '#0866ff' },
-    { name: 'Business Communication', issuer: 'LinkedIn Learning', date: '2023', image: '', url: '', color: '#0a66c2' },
-    { name: 'Best Presentation Award', issuer: 'College', date: '2023', image: '', url: '', color: '#e83e8c' },
+    // put images in /public/certificates and set `image`; add `date` when known
+    { name: 'Young Professional', issuer: 'TCS iON', date: '', image: '', url: '', color: '#4285f4' },
+    { name: 'Marketing Analytics', issuer: 'Coursera', date: '', image: '', url: '', color: '#0866ff' },
+    { name: 'Principles of Marketing', issuer: 'Saylor', date: '', image: '', url: '', color: '#e83e8c' },
+    { name: 'Financial Management', issuer: 'Great Learning', date: '', image: '', url: '', color: '#0a66c2' },
+    { name: 'Stock Market Basics', issuer: 'Finschool', date: '', image: '', url: '', color: '#11998e' },
+    { name: 'Insurance Basics', issuer: 'Finschool', date: '', image: '', url: '', color: '#f7797d' },
   ],
 
   achievements: [
-    // PLACEHOLDER
-    'Winner, college business case competition 2023',
-    'Led a student club team of 40+ members',
+    'National Winner, B-Plan competition at IIM Lucknow (500+ entries)',
+    'National Runner-Up, B-Plan competition at NMIMS Mumbai (100+ entries)',
+    'National Finalist, Azim Premji Foundation B-Plan competition (100+ entries)',
+    'Tutored 50+ girls through Go Girl Foundation, raising CS grades by 35%',
+    'Raised ₹8K+ in one day for HelpAge India (highest in the district)',
+    'Kathak: merit rank in 5 All India exams and 3+ titles',
   ],
 
   // Calendar app: when Tanisha is usually free to chat (local time)

@@ -66,7 +66,7 @@ export default function Recruiter({ onClose }) {
           <div>
             <h2>Certificates & Awards</h2>
             <ul>
-              {p.certificates.map((c) => <li key={c.name}>{c.name} · {c.issuer} ({c.date})</li>)}
+              {p.certificates.map((c) => <li key={c.name}>{c.name} · {c.issuer}{c.date ? ` (${c.date})` : ''}</li>)}
               {p.achievements.map((a) => <li key={a}>{a}</li>)}
             </ul>
           </div>
