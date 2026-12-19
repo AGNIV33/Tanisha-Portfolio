@@ -188,7 +188,7 @@ export default function MobileShell({ visitors }) {
                 </div>
                 <div className="m-hero-btns">
                   <button onClick={() => ui({ recruiter: true })}><BriefcaseBusiness size={15} /> Recruiter</button>
-                  <button className={listening ? 'listening' : ''} onClick={run} aria-label="Voice command"><Mic size={15} /></button>
+                  <button className={listening ? 'listening' : ''} onClick={() => window.dispatchEvent(new Event('tos:siri'))} aria-label="Siri"><Mic size={15} /></button>
                   <button onClick={() => ui({ spotlight: true })} aria-label="Search"><Search size={15} /></button>
                 </div>
               </div>

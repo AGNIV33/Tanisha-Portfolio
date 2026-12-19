@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { Plane, Wifi, Bluetooth, Radio, Moon, Sun, LockKeyhole, Bell, BellOff, Flashlight, FlashlightOff, Timer, Camera, SkipBack, SkipForward, Play, Pause, SunMedium, Volume2, VolumeX, X, Sunset, Cast, BatteryLow } from 'lucide-react'
+import { Plane, Wifi, Bluetooth, Radio, Moon, Sun, LockKeyhole, Bell, BellOff, Flashlight, FlashlightOff, Timer, Camera, SkipBack, SkipForward, Play, Pause, SunMedium, Volume2, VolumeX, X, Sunset, Cast, BatteryLow, Mic } from 'lucide-react'
+import { heySiriOn, wakeSupported } from '../system/wake'
 import { useSystem } from '../system/store'
 import { useMusic, player } from '../system/music'
 import { media, useMedia } from '../system/media'
@@ -159,6 +160,12 @@ export default function MobileControlCenter({ onClose }) {
           <button className="mcc-t mcc-pill" onClick={mirror}><Cast size={22} /><b>Screen Mirroring</b></button>
           <button className={'mcc-t mcc-sq' + (s.nightShift ? ' on amber' : '')} onClick={() => setSetting({ nightShift: !s.nightShift })} aria-label="Night Shift" aria-pressed={!!s.nightShift}><Sunset size={24} /></button>
           <button className={'mcc-t mcc-sq' + (s.lowPower ? ' on amber' : '')} onClick={() => setSetting({ lowPower: !s.lowPower })} aria-label="Low Power Mode" aria-pressed={!!s.lowPower}><BatteryLow size={24} /></button>
+        </div>
+        <div className="mcc-row mcc-row2">
+          <button className="mcc-t mcc-pill" onClick={() => { onClose(); window.dispatchEvent(new Event('tos:siri')) }}><Mic size={22} /><b>Siri</b></button>
+          {wakeSupported() && (
+            <button className={'mcc-t mcc-pill' + (heySiriOn(s) ? ' on' : '')} onClick={() => setSetting({ heySiri: !heySiriOn(s) })} aria-pressed={heySiriOn(s)}><b>Hey Siri</b><small>{heySiriOn(s) ? 'On' : 'Off'}</small></button>
+          )}
         </div>
         {pick && (
           <div className="mcc-pick" role="group" aria-label="Timer length">

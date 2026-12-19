@@ -1,4 +1,5 @@
-import { Wifi, Bluetooth, Radio, Moon, Sun, Volume2, VolumeX, SunMedium, Play, Pause, SkipForward, SkipBack, Contrast, Calculator, PanelLeft, Layers, Lock, Timer, Maximize, Headphones, Share2 } from 'lucide-react'
+import { Wifi, Bluetooth, Radio, Moon, Sun, Volume2, VolumeX, SunMedium, Play, Pause, SkipForward, SkipBack, Contrast, Calculator, PanelLeft, Layers, Lock, Timer, Maximize, Headphones, Share2, Mic, AudioLines, MessageCircle } from 'lucide-react'
+import { heySiriOn, wakeSupported } from '../system/wake'
 import { useSystem } from '../system/store'
 import { player, useMusic } from '../system/music'
 import { media, useMedia } from '../system/media'
@@ -62,6 +63,15 @@ export function ControlCenterBody() {
         <div className="cc-duo">
           <Round on icon={dark ? Moon : Sun} label={dark ? 'Dark mode' : 'Light mode'} onClick={() => setSetting({ theme: dark ? 'light' : 'dark' })} />
           <Round icon={Calculator} label="Night Shift" on={s.nightShift} onClick={() => setSetting({ nightShift: !s.nightShift })} />
+        </div>
+        {wakeSupported() ? (
+          <Pill on={heySiriOn(s)} icon={Mic} label="Hey Siri" sub={heySiriOn(s) ? 'Listening' : 'Off'} onClick={() => setSetting({ heySiri: !heySiriOn(s) })} />
+        ) : (
+          <Pill icon={Mic} label="Siri" sub="Tap to talk" onClick={() => { close(); window.dispatchEvent(new Event('tos:siri')) }} />
+        )}
+        <div className="cc-duo">
+          <Round on icon={AudioLines} label="Talk to Siri" onClick={() => { close(); window.dispatchEvent(new Event('tos:siri')) }} />
+          <Round icon={MessageCircle} label="Chat with the assistant" onClick={() => { close(); open('assistant') }} />
         </div>
       </div>
 

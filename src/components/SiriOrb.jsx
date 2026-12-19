@@ -1,19 +1,20 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowUp, Mic, MicOff, X } from 'lucide-react'
+import { ArrowUp, Keyboard, Mic, MicOff, X } from 'lucide-react'
 import { useSystem } from '../system/store'
 import { liveSupported, startLive } from '../system/live'
-import { startWake, wakeSupported } from '../system/wake'
+import { heySiriOn, startWake, wakeSupported } from '../system/wake'
 import { runAction } from '../system/osActions'
 import { sounds } from '../system/sounds'
 import { profile as p } from '../data/profile'
 import './SiriOrb.css'
 
-// The Siri-style voice orb in the corner. Tap it (or say "Hey Siri" where the browser can listen
-// for it) and it talks with Gemini Live: it pulses with its voice while speaking and turns
+// The Siri-style voice orb in the corner. It stays hidden until it's needed: say "Hey Siri" (where
+// the browser can listen for it, after turning it on in Control Center) or start it from the menu
+// bar mic, Control Center, Spotlight or the phone's home mic. It talks with Gemini Live: it pulses with its voice while speaking and turns
 // cyan-green while listening. Anyone who would rather type gets a text box that opens the same
 // assistant as a chat. If voice can't start (no mic, quota used up, browser too old), the chat
 // opens instead, quietly.
-const WAKE_KEY = 'tos.heySiri'
+const IDLE_MS = 15000 // vanish after 15 seconds with no talking, listening or typing
 const LABEL = { idle: 'Tap the orb to talk', connecting: 'Connecting…', listening: 'Listening…', speaking: 'Speaking', muted: 'Mic is off' }
 
 export default function SiriOrb({ phone = false }) {
@@ -23,14 +24,19 @@ export default function SiriOrb({ phone = false }) {
   const [muted, setMuted] = useState(false)
   const [text, setText] = useState('')
   const [said, setSaid] = useState('')
-  const [wakeOn, setWakeOn] = useState(() => wakeSupported() && localStorage.getItem(WAKE_KEY) === '1')
-  const live = useRef(null)
-  const orb = useRef(null)
-  const big = useRef(null)
+  const [leaving, setLeaving] = useState(false)
   const canWake = wakeSupported()
+  const wakeOn = heySiriOn(sys.state.settings)
+  const [typing, setTyping] = useState(false)
+  const live = useRef(null)
+  const big = useRef(null)
+  const lastActive = useRef(Date.now())
+  const hideTimer = useRef(0)
+  const poke = () => { lastActive.current = Date.now() }
 
   const level = (v) => {
-    for (const el of [orb.current, big.current]) el?.style.setProperty('--lvl', v.toFixed(3))
+    big.current?.style.setProperty('--lvl', v.toFixed(3))
+    if (v > 0.2) poke() // someone is talking
   }
 
   function toChat(q) {
@@ -49,17 +55,22 @@ export default function SiriOrb({ phone = false }) {
 
   async function talk() {
     if (live.current || state === 'connecting') return
+    clearTimeout(hideTimer.current)
     setOpen(true)
+    setTyping(false)
+    setLeaving(false)
     setSaid('')
+    poke()
     if (!liveSupported()) return toChat()
     setState('connecting')
     try {
       const s = await startLive({
-        state: setState,
+        state: (st) => { setState(st); if (st === 'speaking') poke() },
         level,
         tool: (name, args) => {
           const r = runAction(sys, name, args)
           setSaid(r.message)
+          poke()
           return r
         },
         end: (reason) => {
@@ -86,7 +97,7 @@ export default function SiriOrb({ phone = false }) {
   useEffect(() => {
     if (!wakeOn || live.current || state !== 'idle') return
     const onWake = () => talk()
-    onWake.denied = () => { setWakeOn(false); localStorage.removeItem(WAKE_KEY) }
+    onWake.denied = () => sys.setSetting({ heySiri: false })
     return startWake(onWake)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wakeOn, state])
@@ -101,15 +112,25 @@ export default function SiriOrb({ phone = false }) {
 
   function close() {
     stop()
-    setOpen(false)
+    setLeaving(true) // fade out, then hide
+    clearTimeout(hideTimer.current)
+    hideTimer.current = setTimeout(() => { setOpen(false); setLeaving(false) }, 260)
   }
 
   function toggleWake() {
-    const v = !wakeOn
-    setWakeOn(v)
-    if (v) localStorage.setItem(WAKE_KEY, '1')
-    else localStorage.removeItem(WAKE_KEY)
+    sys.setSetting({ heySiri: !wakeOn })
   }
+
+  // 15 seconds with nobody talking or typing: end the conversation and hide the orb.
+  useEffect(() => {
+    if (!open) return
+    const t = setInterval(() => {
+      if (state === 'speaking' || state === 'connecting') return poke()
+      if (Date.now() - lastActive.current > IDLE_MS) close()
+    }, 1000)
+    return () => clearInterval(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, state])
 
   function toggleMute() {
     const v = !muted
@@ -118,56 +139,44 @@ export default function SiriOrb({ phone = false }) {
   }
 
   const active = state !== 'idle'
-  // On the phone an open app fills the screen: keep the corner clear until it's closed
-  // (a running conversation stays on screen so it can still be stopped).
-  const appOpen = sys.state.windows.some((w) => !w.minimized)
-  if (phone && appOpen && !open && !active) return null
+  if (!open) {
+    // Hidden. While "Hey Siri" is on, a small orange dot shows the mic is in use (like macOS).
+    return wakeOn ? <span className={'siri-mic-dot' + (phone ? ' phone' : '')} title='Listening for "Hey Siri" (turn off in Control Center)' aria-label='Listening for Hey Siri' role="status" /> : null
+  }
   return (
-    <div className={'siri-orb' + (open ? ' open' : '')} data-state={state}>
-      {open && (
-        <div className="siri-card" role="dialog" aria-label="Siri">
-          <div className="siri-top">
-            <button ref={big} className="siri-ball big" data-state={state} onClick={() => (active ? stop() : talk())} aria-label={active ? 'Stop talking' : 'Talk'}>
-              <i /><i /><i /><b />
-            </button>
-            <div className="siri-status">
-              <strong>{LABEL[state]}</strong>
-              <small>{said || (active ? `Ask about ${p.firstName}, or say "open projects"` : `Voice chat about ${p.firstName}`)}</small>
-            </div>
-            <div className="siri-btns">
-              {active && state !== 'connecting' && (
-                <button className={'siri-icon' + (muted ? ' on' : '')} onClick={toggleMute} aria-label={muted ? 'Turn mic on' : 'Turn mic off'} title={muted ? 'Turn mic on' : 'Turn mic off'}>
-                  {muted ? <MicOff size={15} /> : <Mic size={15} />}
-                </button>
-              )}
-              <button className="siri-icon" onClick={close} aria-label="Close"><X size={15} /></button>
-            </div>
+    <div className={'siri-orb open' + (leaving ? ' leaving' : '')} data-state={state}>
+      <div className="siri-card" role="dialog" aria-label="Siri">
+        <div className="siri-top">
+          <button ref={big} className="siri-ball big" data-state={state} onClick={() => (active ? stop() : talk())} aria-label={active ? 'Stop talking' : 'Talk'}>
+            <i /><i /><i /><b />
+          </button>
+          <div className="siri-status">
+            <strong>{LABEL[state]}</strong>
+            <small>{said || (active ? `Ask about ${p.firstName}, or say "open projects"` : `Voice chat about ${p.firstName}`)}</small>
           </div>
-          <form className="siri-type" onSubmit={(e) => { e.preventDefault(); const q = text.trim(); setText(''); toChat(q) }}>
-            <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Or type a message…" aria-label="Type a message" />
-            <button className="siri-icon send" disabled={!text.trim()} aria-label="Send"><ArrowUp size={15} /></button>
-          </form>
-          <div className="siri-foot">
-            {canWake ? (
-              <label className="siri-wake"><input type="checkbox" checked={wakeOn} onChange={toggleWake} /> Listen for "Hey Siri"</label>
-            ) : (
-              <span>Tap the orb to talk</span>
+          <div className="siri-btns">
+            {active && state !== 'connecting' && (
+              <button className={'siri-icon' + (muted ? ' on' : '')} onClick={() => { poke(); toggleMute() }} aria-label={muted ? 'Turn mic on' : 'Turn mic off'} title={muted ? 'Turn mic on' : 'Turn mic off'}>
+                {muted ? <MicOff size={15} /> : <Mic size={15} />}
+              </button>
             )}
-            <span>Nothing is recorded</span>
+            <button className={'siri-icon' + (typing ? ' sel' : '')} onClick={() => { poke(); setTyping(!typing) }} aria-label="Type instead" title="Type instead"><Keyboard size={15} /></button>
+            <button className="siri-icon" onClick={close} aria-label="Close"><X size={15} /></button>
           </div>
         </div>
-      )}
-      <button
-        ref={orb}
-        className="siri-ball"
-        data-state={state}
-        onClick={() => (open ? close() : talk())}
-        aria-label={open ? 'Close Siri' : `Talk to ${p.firstName}'s assistant`}
-        title={open ? 'Close' : wakeOn ? 'Tap or say "Hey Siri"' : 'Tap to talk'}
-      >
-        <i /><i /><i /><b />
-        {wakeOn && !active && <em className="siri-ear" aria-hidden="true" />}
-      </button>
+        {typing && <form className="siri-type" onSubmit={(e) => { e.preventDefault(); const q = text.trim(); setText(''); toChat(q) }}>
+          <input autoFocus value={text} onChange={(e) => { poke(); setText(e.target.value) }} onFocus={poke} placeholder="Type a message…" aria-label="Type a message" />
+          <button className="siri-icon send" disabled={!text.trim()} aria-label="Send"><ArrowUp size={15} /></button>
+        </form>}
+        <div className="siri-foot">
+          {canWake ? (
+            <label className="siri-wake"><input type="checkbox" checked={wakeOn} onChange={toggleWake} /> Listen for "Hey Siri"</label>
+          ) : (
+            <span>"Hey Siri" doesn't work in this browser, tap to talk</span>
+          )}
+          {canWake && <span>Nothing is recorded</span>}
+        </div>
+      </div>
     </div>
   )
 }

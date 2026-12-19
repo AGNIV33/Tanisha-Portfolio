@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Power, Volume2 } from 'lucide-react'
+import { Mic, Power, Volume2 } from 'lucide-react'
 import { audioUnlocked, getAudioContext, onAudioUnlocked, soundEffectsOn, sounds } from '../system/sounds'
 import Lock from './Lock'
 
@@ -14,12 +14,21 @@ const HELLO_PATH =
   'C 300 110, 320 70, 316 40 C 313 15, 292 20, 292 52 C 292 92, 296 140, 308 158 C 316 168, 334 160, 346 140 ' +
   'C 352 124, 368 106, 388 110 C 412 115, 410 160, 384 162 C 360 164, 356 128, 376 113 C 392 102, 414 110, 440 100'
 
+// Welcome gate, shown once per visitor before the boot animation: one tap turns on sound (browsers
+// only allow audio after a tap) and asks for the microphone for the voice assistant. The mic is
+// optional; without it everything works and the assistant is text only. The choice is remembered,
+// and a visitor whose browser already allowed or blocked the mic doesn't see the gate at all.
+const GATE_KEY = 'tos.gate.v1'
+const forceGate = () => new URLSearchParams(location.search).has('gate') // ?gate shows it again (for testing)
+const gateDone = () => { try { return !!localStorage.getItem(GATE_KEY) } catch { return true } }
+const remember = (v) => { try { localStorage.setItem(GATE_KEY, v) } catch { /* private mode */ } }
+
 function Logo({ size = 80 }) {
   return <img src="/logo.png" alt="" className="boot-mark" style={{ height: size }} draggable="false" />
 }
 
 export default function Boot({ quick, startOff, visitors, onDone }) {
-  const [stage, setStage] = useState(startOff ? 'power' : 'loading')
+  const [stage, setStage] = useState(startOff ? 'power' : (forceGate() || (!quick && !gateDone())) && navigator.mediaDevices?.getUserMedia ? 'gate' : 'loading')
   const [progress, setProgress] = useState(0)
   const [word, setWord] = useState(0)
 
@@ -36,6 +45,26 @@ export default function Boot({ quick, startOff, visitors, onDone }) {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   })
+
+  // Mic already allowed or blocked in this browser: nothing to ask, skip the gate.
+  useEffect(() => {
+    if (stage !== 'gate' || forceGate()) return
+    navigator.permissions?.query({ name: 'microphone' }).then((st) => {
+      if (st.state !== 'prompt') { remember(st.state); setStage((x) => (x === 'gate' ? 'loading' : x)) }
+    }).catch(() => { /* Firefox can't tell: keep the gate */ })
+  }, [stage])
+
+  function allow(withMic) {
+    getAudioContext()?.resume?.().catch?.(() => {}) // the tap itself unlocks sound
+    if (withMic) {
+      // Ask right inside the tap (iPhone Safari needs that), then let go of the mic at once:
+      // nothing is listened to or recorded until the visitor talks to Siri.
+      navigator.mediaDevices.getUserMedia({ audio: true })
+        .then((st) => { st.getTracks().forEach((t) => t.stop()); remember('granted') })
+        .catch(() => remember('denied'))
+    } else remember('skipped')
+    setStage('loading')
+  }
 
   useEffect(() => {
     if (stage !== 'loading') return
@@ -80,6 +109,19 @@ export default function Boot({ quick, startOff, visitors, onDone }) {
         <Volume2 size={15} /> Tap anywhere for sound
       </div>
     ) : null
+
+  if (stage === 'gate')
+    return (
+      <div className="boot boot-gate">
+        <div className="gate-card" role="dialog" aria-labelledby="gate-title">
+          <div className="gate-icons"><span><Volume2 size={22} /></span><span><Mic size={22} /></span></div>
+          <h2 id="gate-title">Sound on?</h2>
+          <p>Allow sound and the microphone to talk to {'Tanisha'}'s voice assistant. The mic is only used while you talk to it, and nothing is recorded.</p>
+          <button className="gate-main" onClick={() => allow(true)} autoFocus>Allow sound &amp; mic</button>
+          <button className="gate-alt" onClick={() => allow(false)}>Sound only (not now for the mic)</button>
+        </div>
+      </div>
+    )
 
   if (stage === 'power')
     return (

@@ -99,7 +99,7 @@ export default function MenuBar({ visitors, activeApp }) {
     ],
     help: [
       ['Ask Tanisha AI', () => open('assistant')],
-      ['Voice Commands', run],
+      ['Siri', () => window.dispatchEvent(new Event('tos:siri'))],
       ['Keyboard Shortcuts', () => sys.toast('Shortcuts', 'Ctrl/⌘+K or Ctrl+Space: Spotlight · F3: Mission Control · F4: Launchpad · Alt+Tab: switch window · Alt+W: close · Alt+Q: quit app · Alt+M: minimize · Ctrl+Alt+←/→: snap · Ctrl+←/→: switch space · Ctrl/⌘+Shift+. : hidden files · and maybe try ↑↑↓↓←→←→BA 😉', { ms: 14000 })],
     ],
   }
@@ -145,7 +145,7 @@ export default function MenuBar({ visitors, activeApp }) {
         {s.menuRecruiter && <button className="mb-pill recruiter-btn" onClick={() => ui({ recruiter: true })} title="A clean, simple resume view">
           <BriefcaseBusiness size={13} /> Recruiter Mode
         </button>}
-        <button className={'mb-icon' + (listening ? ' listening' : '')} onClick={run} title='Voice commands: try "open projects"'>
+        <button className={'mb-icon' + (listening ? ' listening' : '')} onClick={() => window.dispatchEvent(new Event('tos:siri'))} title='Siri: talk to the assistant, or say "open projects"'>
           <Mic size={15} />
         </button>
         <button className="mb-icon" onClick={() => sys.setSetting({ muted: !s.muted })} title={s.muted ? 'Unmute' : 'Mute'}>

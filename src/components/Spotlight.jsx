@@ -18,6 +18,7 @@ function useIndex() {
     add('Actions', 'resume', 'Recruiter Mode', 'One-page resume', 'resume cv hire recruiter pdf', () => ui({ recruiter: true }))
     if (p.resumePdf) add('Actions', 'resume', 'Download resume (PDF)', 'Resume', 'resume cv pdf download', () => window.open(p.resumePdf, '_blank', 'noopener'))
     add('Actions', 'mail', `Email ${p.firstName}`, p.email, 'contact mail email message write hire', () => open('mail', { compose: true }))
+    add('Actions', 'assistant', 'Siri', `Talk to ${p.firstName}'s assistant`, 'siri voice talk speak hey siri mic', () => window.dispatchEvent(new Event('tos:siri')))
     add('Actions', 'assistant', `Ask ${p.firstName}'s assistant`, 'Questions about her', 'assistant ai siri chat ask question', () => open('assistant'))
     add('Actions', 'settings', state.settings.theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode', 'Appearance', 'dark light mode theme night', () => setSetting({ theme: state.settings.theme === 'dark' ? 'light' : 'dark' }))
     add('Actions', 'settings', state.settings.uiSounds ? 'Turn off sound effects' : 'Turn on sound effects', 'Sound', 'sound effects mute audio clicks', () => setSetting({ uiSounds: !state.settings.uiSounds }))

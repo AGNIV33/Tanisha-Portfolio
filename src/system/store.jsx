@@ -16,6 +16,7 @@ const defaultSettings = {
   airdrop: false,
   nightShift: false,
   focus: false,
+  heySiri: null, // listen for "Hey Siri": null = on once the visitor allowed the mic, true/false = their pick
   dockMagnify: true,
   dockSize: 52,
   glassStyle: 'tinted', // 'clear' | 'tinted' (Liquid Glass, like macOS Settings)

@@ -148,3 +148,22 @@
 @media (prefers-reduced-motion: reduce) {
   .siri-ball i { animation-duration: 40s; }
 }
+
+/* Mic-in-use dot while "Hey Siri" listens (the orb itself stays hidden) */
+.siri-mic-dot {
+  position: fixed;
+  top: 3px;
+  right: 3px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ff9f0a;
+  box-shadow: 0 0 6px rgba(255, 159, 10, 0.8);
+  z-index: 9001;
+  pointer-events: auto;
+}
+.siri-mic-dot.phone { top: 4px; right: auto; left: 50%; transform: translateX(-50%); }
+.siri-orb.open .siri-card { animation: siri-in 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+.siri-orb.leaving .siri-card { opacity: 0; transform: scale(0.9) translateY(6px); transition: opacity 0.25s, transform 0.25s; }
+.siri-btns { flex-direction: row; }
+.siri-icon.sel { background: rgba(255, 255, 255, 0.34); }
