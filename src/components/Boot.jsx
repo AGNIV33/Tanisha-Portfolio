@@ -116,7 +116,7 @@ export default function Boot({ quick, startOff, visitors, onDone }) {
         <div className="gate-card" role="dialog" aria-labelledby="gate-title">
           <div className="gate-icons"><span><Volume2 size={22} /></span><span><Mic size={22} /></span></div>
           <h2 id="gate-title">Sound on?</h2>
-          <p>Allow sound and the microphone to talk to {'Tanisha'}'s voice assistant. The mic is only used while you talk to it, and nothing is recorded.</p>
+          <p>Allow sound and the microphone to talk to Siri, Tanisha's voice assistant. The mic is only used while you talk to her, and nothing is recorded.</p>
           <button className="gate-main" onClick={() => allow(true)} autoFocus>Allow sound &amp; mic</button>
           <button className="gate-alt" onClick={() => allow(false)}>Sound only (not now for the mic)</button>
         </div>

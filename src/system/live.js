@@ -59,7 +59,8 @@ export const liveSupported = () =>
   typeof window !== 'undefined' && !!(window.AudioContext || window.webkitAudioContext) && !!navigator.mediaDevices?.getUserMedia && typeof AudioWorkletNode !== 'undefined'
 
 // Must be called from a click/tap (or right after one): iOS only lets audio start inside a gesture.
-// on: { state(s), level(n 0..1), end(reason), tool(name, args) -> { ok, message } }
+// on: { state(s), level(n 0..1), end(reason), tool(name, args) -> { ok, message }, intro: bool }
+// intro: the very first conversation starts with Siri introducing herself in one spoken line.
 export async function startLive(on = {}) {
   if (!liveSupported()) throw new Error('unsupported')
   const AC = window.AudioContext || window.webkitAudioContext
@@ -214,6 +215,10 @@ export async function startLive(on = {}) {
     node.connect(sink)
     sink.connect(ctx.destination)
 
+    if (on.intro) {
+      // A short cue (not shown to the visitor) so Gemini speaks first; the reply is still audio.
+      try { session.sendClientContent({ turns: [{ role: 'user', parts: [{ text: 'The visitor just said "Hey Siri" for the first time. Greet them in one short sentence: say you are Siri, Tanisha\'s assistant, and ask what they would like to know.' }] }], turnComplete: true }) } catch { /* fine without the intro */ }
+    }
     timer = setTimeout(() => end('timeup'), Math.max(30, (tok.maxSeconds || 300) - 5) * 1000)
     setState('listening')
     meter()
