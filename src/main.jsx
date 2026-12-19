@@ -1,4 +1,5 @@
 import { createRoot } from 'react-dom/client'
+import { inject } from '@vercel/analytics'
 import { loadLiveContent } from './system/content'
 import './styles.css'
 import './apps.css'
@@ -13,6 +14,9 @@ loadLiveContent().then(async () => {
     </SystemProvider>
   )
 })
+
+// Free Vercel Web Analytics (page views, countries, devices). Turn it on in Vercel → project → Analytics.
+inject()
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}))

@@ -40,7 +40,8 @@ See `.env.example`. Without keys everything still works with local fallbacks.
 |---|---|---|
 | Guestbook + visitor counter | `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_API_KEY` (free Firestore) | notes saved in the visitor's browser, counter estimated |
 | Mail contact form | `VITE_CONTACT_ENDPOINT` (e.g. a Formspree URL) | opens the visitor's email app |
-| Live content (admin panel) | `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (read only) | uses `src/data/profile.js` |
+| Live content, contact inbox, guestbook, app-open stats (admin panel) | `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (publishable key) + run the admin repo's `supabase/002_visitors.sql` | uses `src/data/profile.js`; Mail opens the email app; guestbook is browser-only |
+| Visitor analytics | none: turn on **Analytics** in the Vercel project | nothing is tracked |
 
 Firestore rules for the guestbook (Firebase console → Firestore → Rules):
 

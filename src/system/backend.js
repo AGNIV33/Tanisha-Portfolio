@@ -1,3 +1,28 @@
+// Supabase (same project as the admin panel). Public key only: it can call the three submit/log
+// functions and read approved guestbook notes, nothing else (see the admin repo, supabase/002_visitors.sql).
+const SB_URL = (import.meta.env.VITE_SUPABASE_URL || '').replace(/\/$/, '')
+const SB_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY
+export const supabaseEnabled = Boolean(SB_URL && SB_KEY)
+const sbHeaders = () => ({ apikey: SB_KEY, 'Content-Type': 'application/json', ...(SB_KEY.startsWith('eyJ') ? { Authorization: `Bearer ${SB_KEY}` } : {}) })
+
+async function rpc(name, args) {
+  const r = await fetch(`${SB_URL}/rest/v1/rpc/${name}`, { method: 'POST', headers: sbHeaders(), body: JSON.stringify(args), keepalive: true })
+  if (!r.ok) {
+    const j = await r.json().catch(() => ({}))
+    throw new Error(/too many/i.test(j.message || '') ? 'Too many messages from you just now. Please try again later.' : j.message || 'Could not send')
+  }
+}
+
+// Visits and app opens for the admin's Analytics page. Fire and forget: never blocks or breaks the site.
+export function logEvent(kind, app) {
+  if (!supabaseEnabled) return
+  if (kind === 'visit') {
+    if (sessionStorage.getItem('tos.visitLogged')) return
+    sessionStorage.setItem('tos.visitLogged', '1')
+  }
+  rpc('log_event', { p_kind: kind, p_app: app ?? null }).catch(() => {})
+}
+
 // Firestore via its REST API (no SDK = tiny bundle). Works on the free Spark plan.
 // Set VITE_FIREBASE_PROJECT_ID and VITE_FIREBASE_API_KEY to enable; otherwise we fall back to localStorage.
 const PROJECT = import.meta.env.VITE_FIREBASE_PROJECT_ID
@@ -14,7 +39,26 @@ const fromFields = (f = {}) =>
 
 // ── Guestbook ───────────────────────────────────────────────
 const LOCAL_NOTES = 'tos.guestbook'
+// Notes this browser sent that are still waiting for approval (shown only to their writer).
+const PENDING = 'tos.guestbook.pending'
+const myPending = () => { try { return JSON.parse(localStorage.getItem(PENDING)) || [] } catch { return [] } }
+
 export async function loadNotes() {
+  if (supabaseEnabled) {
+    try {
+      const r = await fetch(`${SB_URL}/rest/v1/guestbook?select=id,name,message,color,created_at&order=created_at.desc&limit=80`, { headers: sbHeaders(), cache: 'no-store' })
+      if (r.ok) {
+        const rows = (await r.json()).map((x) => ({ id: x.id, name: x.name, message: x.message, color: x.color, createdAt: Date.parse(x.created_at) }))
+        // Drop my pending notes once they are live (same text), keep the rest at the top.
+        const live = new Set(rows.map((x) => x.message))
+        const pend = myPending().filter((x) => !live.has(x.message) && Date.now() - x.createdAt < 30 * 864e5)
+        localStorage.setItem(PENDING, JSON.stringify(pend))
+        return [...pend, ...rows]
+      }
+    } catch {
+      /* fall through */
+    }
+  }
   if (firestoreEnabled) {
     try {
       const r = await fetch(`${BASE}:runQuery?key=${KEY}`, {
@@ -48,6 +92,12 @@ export async function addNote(note) {
     message: String(note.message || '').slice(0, 280),
     color: String(note.color || '#fff59d').slice(0, 9),
     createdAt: Date.now(),
+  }
+  if (supabaseEnabled) {
+    await rpc('submit_guestbook', { p_name: clean.name, p_message: clean.message, p_color: clean.color }) // throws on error / rate limit
+    const saved = { id: 'pending-' + clean.createdAt, ...clean, pending: true }
+    localStorage.setItem(PENDING, JSON.stringify([saved, ...myPending()].slice(0, 10)))
+    return saved
   }
   if (firestoreEnabled) {
     try {
@@ -108,6 +158,10 @@ export async function countVisit() {
 
 // ── Contact form ────────────────────────────────────────────
 export async function sendContact({ name, email, subject, message }, fallbackTo) {
+  if (supabaseEnabled) {
+    await rpc('submit_contact', { p_name: name, p_email: email, p_subject: subject, p_message: message })
+    return 'sent'
+  }
   const endpoint = import.meta.env.VITE_CONTACT_ENDPOINT
   if (endpoint) {
     const r = await fetch(endpoint, {

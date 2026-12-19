@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useReducer, useRef } from 'react'
 import { APPS } from '../apps/registry'
 import { setAudio, sounds } from './sounds'
+import { logEvent } from './backend'
 
 const SETTINGS_KEY = 'tos.settings'
 const defaultSettings = {
@@ -189,6 +190,7 @@ export function SystemProvider({ children }) {
     const open = (id, props) => {
       const app = APPS[id]
       if (!app) return
+      logEvent('open', id)
       if (app.special === 'recruiter') return dispatch({ type: 'ui', patch: { recruiter: true } })
       if (app.alias) return dispatch({ type: 'open', app: app.alias.app, props: { ...app.alias.props, ...props } })
       dispatch({ type: 'open', app: id, props })

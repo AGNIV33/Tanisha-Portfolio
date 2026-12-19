@@ -1,29 +1,36 @@
 import { useEffect, useState } from 'react'
 import { Plus, X } from 'lucide-react'
-import { addNote, firestoreEnabled, loadNotes } from '../system/backend'
+import { addNote, firestoreEnabled, loadNotes, supabaseEnabled } from '../system/backend'
 import { sounds } from '../system/sounds'
 import { layout } from '../system/layout'
 
 const COLORS = ['#fff59d', '#ffcdd2', '#c8e6c9', '#bbdefb', '#e1bee7', '#ffe0b2']
 const SEED = [
-  { id: 's1', name: 'Tanisha', message: 'Thanks for stopping by! Leave a note, say hi, or share some feedback. 💛', color: '#fff59d', createdAt: Date.now() },
+  { id: 's1', seed: true, name: 'Tanisha', message: 'Thanks for stopping by! Leave a note, say hi, or share some feedback. 💛', color: '#fff59d', createdAt: Date.now() },
 ]
 
 export default function Guestbook() {
   const [notes, setNotes] = useState(null)
   const [form, setForm] = useState(null)
   const [saving, setSaving] = useState(false)
+  const [err, setErr] = useState('')
   useEffect(() => { loadNotes().then((n) => setNotes(n.length ? n : SEED)) }, [])
 
   const submit = async (e) => {
     e.preventDefault()
     if (!form.message.trim()) return
     setSaving(true)
-    const saved = await addNote(form)
-    setNotes((n) => [saved, ...(n || []).filter((x) => !x.id.startsWith('s'))])
+    setErr('')
+    try {
+      const saved = await addNote(form)
+      setNotes((n) => [saved, ...(n || []).filter((x) => !x.seed)])
+      setForm(null)
+      sounds.pop()
+    } catch (e2) {
+      setErr(e2.message || 'Could not save the note. Please try again.')
+      sounds.error()
+    }
     setSaving(false)
-    setForm(null)
-    sounds.pop()
   }
 
   // Drag a note out of the window and drop it on the desktop to keep a copy there.
@@ -65,7 +72,7 @@ export default function Guestbook() {
       <div className="gb-bar">
         <div>
           <b>Guestbook</b>
-          <small className="s-muted">{firestoreEnabled ? 'Notes are public and saved for everyone.' : 'Demo mode: notes are saved in this browser only.'}</small>
+          <small className="s-muted">{supabaseEnabled ? 'New notes appear for everyone once Tanisha approves them.' : firestoreEnabled ? 'Notes are public and saved for everyone.' : 'Demo mode: notes are saved in this browser only.'}</small>
         </div>
         <button className="btn primary" onClick={() => setForm({ name: '', message: '', color: COLORS[Math.floor(Math.random() * COLORS.length)] })}><Plus size={14} /> Leave a note</button>
       </div>
@@ -75,6 +82,7 @@ export default function Guestbook() {
           <div key={n.id} className="sticky" title="Drag me onto the desktop" onPointerDown={(e) => dragOut(e, n)} style={{ background: n.color, '--rot': `${((i * 37) % 7) - 3}deg` }}>
             <p>{n.message}</p>
             <small>— {n.name}{n.createdAt ? ` · ${new Date(n.createdAt).toLocaleDateString()}` : ''}</small>
+            {n.pending && <em className="gb-pending">Waiting for approval · only you see this</em>}
           </div>
         ))}
       </div>
@@ -87,6 +95,7 @@ export default function Guestbook() {
             <div className="gb-colors">
               {COLORS.map((c) => <button type="button" key={c} style={{ background: c }} className={form.color === c ? 'on' : ''} onClick={() => setForm({ ...form, color: c })} />)}
             </div>
+            {err && <small className="gb-err">{err}</small>}
             <button className="btn primary" disabled={saving}>{saving ? 'Sticking…' : 'Stick it!'}</button>
           </form>
         </div>

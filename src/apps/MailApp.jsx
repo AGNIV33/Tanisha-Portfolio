@@ -15,6 +15,7 @@ export default function MailApp({ win }) {
   const [sel, setSel] = useState(win.props?.compose ? 'compose' : 1)
   const [form, setForm] = useState({ name: '', email: '', subject: win.props?.subject || '', message: '' })
   const [status, setStatus] = useState('')
+  const [errMsg, setErrMsg] = useState('')
   const [sent, setSent] = useState(() => JSON.parse(localStorage.getItem('tos.sent') || '[]'))
 
   useEffect(() => {
@@ -36,8 +37,9 @@ export default function MailApp({ win }) {
       localStorage.setItem('tos.sent', JSON.stringify(next))
       setStatus(how === 'mailto' ? 'mailto' : 'sent')
       setForm({ name: form.name, email: form.email, subject: '', message: '' })
-    } catch {
+    } catch (err) {
       sounds.error()
+      setErrMsg(err?.message && err.message !== 'send failed' ? err.message : '')
       setStatus('error')
     }
   }
@@ -72,16 +74,16 @@ export default function MailApp({ win }) {
           <form className="m-compose" onSubmit={submit}>
             <button type="button" className="n-back" onClick={() => setSel(null)}>‹ Back</button>
             <div className="m-field"><label>To</label><span className="chip">{p.name} &lt;{p.email}&gt;</span></div>
-            <div className="m-field"><label>From</label><input required placeholder="Your name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
-            <div className="m-field"><label>Email</label><input required type="email" placeholder="you@example.com" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></div>
-            <div className="m-field"><label>Subject</label><input required placeholder="Let's work together!" value={form.subject} onChange={(e) => setForm({ ...form, subject: e.target.value })} /></div>
-            <textarea required placeholder={`Hi ${p.firstName},`} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} />
+            <div className="m-field"><label>From</label><input required maxLength={80} placeholder="Your name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
+            <div className="m-field"><label>Email</label><input required maxLength={120} type="email" placeholder="you@example.com" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></div>
+            <div className="m-field"><label>Subject</label><input required maxLength={150} placeholder="Let's work together!" value={form.subject} onChange={(e) => setForm({ ...form, subject: e.target.value })} /></div>
+            <textarea required maxLength={3000} placeholder={`Hi ${p.firstName},`} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} />
             <div className="m-actions">
               <button className="btn primary" disabled={status === 'sending'}><Send size={14} /> {status === 'sending' ? 'Sending…' : 'Send'}</button>
               <button type="button" className="btn ghost" title="Attachments are not supported"><Paperclip size={14} /></button>
               {status === 'sent' && <span className="ok">✓ Sent! {p.firstName} will reply soon.</span>}
               {status === 'mailto' && <span className="ok">Opening your email app to send…</span>}
-              {status === 'error' && <span className="err">Could not send. Try again, or email {p.email}.</span>}
+              {status === 'error' && <span className="err">{errMsg || 'Could not send.'} You can also email {p.email}.</span>}
             </div>
           </form>
         ) : msg ? (

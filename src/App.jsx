@@ -7,7 +7,7 @@ import ScreenSaver from './components/ScreenSaver'
 import Lock from './components/Lock'
 import { useSystem } from './system/store'
 import { sounds } from './system/sounds'
-import { countVisit } from './system/backend'
+import { countVisit, logEvent } from './system/backend'
 import { APPS } from './apps/registry'
 
 const Recruiter = lazy(() => import('./components/Recruiter'))
@@ -44,6 +44,7 @@ export default function App() {
 
   useEffect(() => {
     countVisit().then(setVisitors)
+    logEvent('visit')
     if (params.has('recruiter')) ui({ recruiter: true })
     const mq = window.matchMedia('(prefers-color-scheme: dark)')
     const f = () => setSystemDark(mq.matches)
