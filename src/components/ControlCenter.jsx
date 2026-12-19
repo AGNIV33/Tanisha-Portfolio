@@ -1,13 +1,22 @@
 import { Wifi, Bluetooth, Radio, Moon, Sun, Volume2, VolumeX, SunMedium, Play, Pause, SkipForward, SkipBack, Contrast, Calculator, PanelLeft, Layers, Lock, Timer, Maximize, Headphones, Share2 } from 'lucide-react'
 import { useSystem } from '../system/store'
 import { player, useMusic } from '../system/music'
+import { media, useMedia } from '../system/media'
 
 export function ControlCenterBody() {
-  const { state, setSetting, ui, open, toast } = useSystem()
+  const { state, setSetting, ui, open, toast, dispatch } = useSystem()
   const s = state.settings
   const music = useMusic()
   const dark = document.documentElement.dataset.theme === 'dark'
   const song = player.songs[music.index]
+  const np = useMedia() // a YouTube / Spotify embed open in Safari wins over the built-in music
+  const playing = np ? np.playing : music.playing
+  const openSource = () => {
+    if (!np) return
+    ui({ cc: false })
+    if (np.winId) dispatch({ type: 'focus', id: np.winId })
+    window.dispatchEvent(new CustomEvent('tos:sf-tab', { detail: { winId: np.winId, tabId: np.tabId } }))
+  }
 
   const Pill = ({ on, icon: Icon, label, sub, onClick }) => (
     <button className={'cc-pill' + (on ? ' on' : '')} onClick={onClick}>
@@ -24,13 +33,23 @@ export function ControlCenterBody() {
     <div className="cc-wrap">
       <div className="cc-grid">
         <Pill on={s.wifi} icon={Wifi} label="Wi-Fi" sub={s.wifi ? 'TanishaNet 5G' : 'Off'} onClick={() => setSetting({ wifi: !s.wifi })} />
-        <div className="cc-tile cc-now">
-          <b>{music.playing ? song.title : 'Not Playing'}</b>
-          <small>{music.playing ? song.artist : ''}</small>
+        <div className={'cc-tile cc-now' + (np ? ' cc-np' : '')} style={np?.thumb ? { '--np-art': `url("${np.thumb}")` } : undefined}>
+          {np ? (
+            <button className="cc-np-meta" onClick={openSource} title={`${np.title} · open in Safari`}>
+              <small className="cc-src">{np.source === 'spotify' ? 'Spotify' : 'YouTube'} · {np.playing ? 'Playing' : 'Paused'}</small>
+              <b>{np.title}</b>
+              <small>{np.artist || (np.source === 'spotify' ? 'Spotify' : 'YouTube')}</small>
+            </button>
+          ) : (
+            <>
+              <b>{music.playing ? song.title : 'Not Playing'}</b>
+              <small>{music.playing ? song.artist : ''}</small>
+            </>
+          )}
           <div className="cc-ctl">
-            <button onClick={player.prev} aria-label="Previous"><SkipBack size={18} /></button>
-            <button onClick={player.toggle} aria-label="Play or pause">{music.playing ? <Pause size={22} /> : <Play size={22} />}</button>
-            <button onClick={player.next} aria-label="Next"><SkipForward size={18} /></button>
+            <button onClick={player.prev} disabled={!!np} aria-label="Previous"><SkipBack size={18} /></button>
+            <button onClick={np ? media.toggle : player.toggle} aria-label={playing ? 'Pause' : 'Play'}>{playing ? <Pause size={22} /> : <Play size={22} />}</button>
+            <button onClick={player.next} disabled={!!np} aria-label="Next"><SkipForward size={18} /></button>
           </div>
         </div>
         <Pill on={s.bluetooth} icon={Bluetooth} label="Bluetooth" sub={s.bluetooth ? 'On' : 'Off'} onClick={() => setSetting({ bluetooth: !s.bluetooth })} />

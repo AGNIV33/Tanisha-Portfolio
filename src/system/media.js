@@ -10,9 +10,12 @@ let st = null
 const subs = new Set()
 const emit = () => subs.forEach((f) => f())
 
+// Any embed that is open in Safari counts, even before it plays: if the browser blocks
+// autoplay it shows as "Paused" with its title, and the play button starts it.
 function recompute() {
-  const list = [...entries.entries()].filter(([, e]) => e.ctl && e.info.played && !e.info.hidden)
-  const byTime = (a, b) => (b[1].info.startedAt || 0) - (a[1].info.startedAt || 0)
+  const list = [...entries.entries()].filter(([, e]) => e.ctl && !e.info.hidden)
+  const t = (e) => e.info.startedAt || e.info.addedAt || 0
+  const byTime = (a, b) => t(b[1]) - t(a[1])
   const pick = list.filter(([, e]) => e.info.playing).sort(byTime)[0] || list.sort(byTime)[0]
   st = pick ? { ...pick[1].info, key: pick[0] } : null
   emit()
@@ -33,7 +36,7 @@ export const media = {
   register(key, ctl, info = {}) {
     const e = entries.get(key) || { info: {}, ctl: null }
     e.ctl = ctl
-    e.info = { ...e.info, ...info }
+    e.info = { addedAt: Date.now(), playing: false, ...e.info, ...info }
     entries.set(key, e)
     recompute()
   },
@@ -45,7 +48,8 @@ export const media = {
   toggle() {
     const e = st && entries.get(st.key)
     if (!e?.ctl) return
-    e.info.playing ? e.ctl.pause() : e.ctl.play()
+    if (e.info.playing) e.ctl.pause()
+    else { e.ctl.play(); player.pause() }
   },
   dismiss() {
     const e = st && entries.get(st.key)
@@ -71,13 +75,18 @@ export function watchYouTube(key, iframe, info, onError) {
     pause: () => ytPost(iframe, { event: 'command', func: 'pauseVideo', args: '' }),
   }, info)
   const ping = () => ytPost(iframe, { event: 'listening', id: key, channel: 'widget' })
+  // Ask the player to send its events. Keep asking for a while: the iframe may already be
+  // loaded, or its player script may start a little after the load event.
+  let iv
   const onLoad = () => {
     let n = 0
+    clearInterval(iv)
     ping()
-    const iv = setInterval(() => { if (ytReady.has(key) || ++n > 8 || !ytFrames.has(key)) return clearInterval(iv); ping() }, 600)
+    iv = setInterval(() => { if (ytReady.has(key) || ++n > 25 || !ytFrames.has(key)) return clearInterval(iv); ping() }, 400)
   }
   iframe.addEventListener('load', onLoad)
-  return () => { iframe.removeEventListener('load', onLoad); ytReady.delete(key); ytErr.delete(key); media.unregister(key) }
+  onLoad()
+  return () => { clearInterval(iv); iframe.removeEventListener('load', onLoad); ytReady.delete(key); ytErr.delete(key); media.unregister(key) }
 }
 
 if (typeof window !== 'undefined') {
@@ -103,6 +112,18 @@ if (typeof window !== 'undefined') {
 
 function safeHost(origin) {
   try { return new URL(origin).hostname } catch { return '' }
+}
+
+// Video title and channel from YouTube's free oEmbed endpoint (CORS allowed, no key).
+export async function youtubeMeta(url) {
+  try {
+    const r = await fetch(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(url)}`)
+    if (!r.ok) return null
+    const j = await r.json()
+    return j.title ? { title: j.title, artist: j.author_name || 'YouTube' } : null
+  } catch {
+    return null
+  }
 }
 
 // ---------- Spotify (official iFrame API) ----------

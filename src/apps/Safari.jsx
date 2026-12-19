@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, RotateCw, ExternalLink, Lock, Search, House, Plus, X, ShieldAlert, Music2 } from 'lucide-react'
 import { profile as p } from '../data/profile'
-import { watchYouTube, loadSpotifyApi, spotifyMeta, media } from '../system/media'
+import { watchYouTube, loadSpotifyApi, spotifyMeta, youtubeMeta, media } from '../system/media'
 
 const ORIGIN = typeof location !== 'undefined' ? location.origin : ''
 const MAP = `https://www.openstreetmap.org/export/embed.html?bbox=${p.coords.lon - 0.2}%2C${p.coords.lat - 0.15}%2C${p.coords.lon + 0.2}%2C${p.coords.lat + 0.15}&layer=mapnik`
@@ -395,10 +395,17 @@ function Page({ r, url }) {
 function YouTube({ r, url, mkey, winId, tabId }) {
   const ref = useRef()
   const [err, setErr] = useState(null)
-  useEffect(() => watchYouTube(mkey, ref.current, {
-    source: 'youtube', title: 'YouTube', artist: 'YouTube', url, winId, tabId,
-    thumb: r.id ? `https://i.ytimg.com/vi/${r.id}/mqdefault.jpg` : '',
-  }, (code) => setErr(code ?? 'x')), [mkey, r.id, url, winId, tabId])
+  useEffect(() => {
+    let dead = false
+    const bm = BOOKMARKS.find((b) => b.url === url)
+    const stop = watchYouTube(mkey, ref.current, {
+      source: 'youtube', title: bm?.name || 'YouTube video', artist: 'YouTube', url, winId, tabId,
+      thumb: r.id ? `https://i.ytimg.com/vi/${r.id}/mqdefault.jpg` : '',
+    }, (code) => setErr(code ?? 'x'))
+    // The title shows right away, even if the browser blocks autoplay and the player stays quiet.
+    youtubeMeta(url).then((m) => !dead && m && media.update(mkey, m))
+    return () => { dead = true; stop() }
+  }, [mkey, r.id, url, winId, tabId])
   const watch = url.replace(/^https?:\/\/(www\.)?youtube-nocookie\.com/, 'https://www.youtube.com')
   return (
     <div className="sf-media sf-yt">
@@ -434,10 +441,12 @@ function Spotify({ r, mkey, winId, tabId }) {
       API.createController(el, { uri: r.uri, width: '100%', height: '100%' }, (c) => {
         if (dead) return c.destroy()
         ctl = c
-        media.register(mkey, { play: () => c.resume(), pause: () => c.pause() })
+        let started = false // resume() does nothing before the first play()
+        media.register(mkey, { play: () => (started ? c.resume() : c.play()), pause: () => c.pause() })
         c.addListener('playback_update', (e) => {
           const d = e?.data || {}
           if (d.isBuffering) return
+          if (!d.isPaused) started = true
           media.update(mkey, { playing: !d.isPaused })
         })
       })
