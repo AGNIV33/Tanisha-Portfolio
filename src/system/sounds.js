@@ -1,7 +1,9 @@
 // All sounds are synthesised with the Web Audio API: no audio files, no copyright issues.
 let ctx = null
 let master = null
-let state = { muted: false, volume: 0.7 }
+// effects: the little UI sounds (clicks, pops, alerts). Off by default; Settings → Sound turns them on.
+// Music and videos do not depend on it, only on mute and volume.
+let state = { muted: false, volume: 0.7, effects: false }
 
 function ac() {
   if (!ctx) {
@@ -34,6 +36,7 @@ export function getMaster() {
 }
 
 function tone(freq, start, dur, { type = 'sine', gain = 0.2, attack = 0.01, release } = {}) {
+  if (!state.effects) return
   const c = ac()
   if (!c) return
   const o = c.createOscillator()
@@ -75,6 +78,7 @@ export const sounds = {
     tone(196, 0.12, 0.2, { type: 'triangle', gain: 0.15, release: 0.3 })
   },
   trash() {
+    if (!state.effects) return
     const c = ac()
     if (!c) return
     const len = 0.25
@@ -83,7 +87,7 @@ export const sounds = {
     for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3)
     const s = c.createBufferSource()
     const g = c.createGain()
-    g.gain.value = 0.15
+    g.gain.value = 0.1
     s.buffer = buf
     s.connect(g)
     g.connect(master)
@@ -92,6 +96,10 @@ export const sounds = {
   shutter() {
     this.trash()
     tone(2400, 0, 0.02, { type: 'square', gain: 0.03, release: 0.03 })
+  },
+  // Preview played when the visitor switches sound effects on, so they hear what they get.
+  preview() {
+    ;[659.3, 880].forEach((f, i) => tone(f, i * 0.08, 0.15, { gain: 0.06, release: 0.3 }))
   },
   success() {
     ;[523.3, 659.3, 784].forEach((f, i) => tone(f, i * 0.09, 0.2, { gain: 0.08, release: 0.35 }))

@@ -159,11 +159,11 @@ export default function App() {
   // Click sounds
   useEffect(() => {
     const f = (e) => {
-      if (settings.clickSounds && e.target.closest?.('button, .dock-item, .desk-icon, .app-tile, a')) sounds.click()
+      if (settings.uiSounds && settings.clickSounds && e.target.closest?.('button, .dock-item, .desk-icon, .app-tile, a')) sounds.click()
     }
     window.addEventListener('pointerdown', f)
     return () => window.removeEventListener('pointerdown', f)
-  }, [settings.clickSounds])
+  }, [settings.uiSounds, settings.clickSounds])
 
   // Screen saver after 60s idle
   useEffect(() => {

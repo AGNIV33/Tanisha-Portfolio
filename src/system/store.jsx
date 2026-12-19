@@ -4,7 +4,7 @@ import { setAudio, sounds } from './sounds'
 
 const SETTINGS_KEY = 'tos.settings'
 const defaultSettings = {
-  wallpaper: 'sierra-sunset', // a wallpaper id (the drawn night scene was retired)
+  wallpaper: 'auto', // 'auto' = mountain photo that follows the time of day, or a wallpaper id
   theme: 'auto', // auto | light | dark
   accent: '#007aff',
   brightness: 100,
@@ -43,13 +43,16 @@ const defaultSettings = {
   customCursor: true,
   screensaver: true,
   clickSounds: true,
+  uiSounds: false, // subtle sound effects, off until the visitor turns them on
   dynamicWp: true,
+  wpPicked: false, // true once the visitor chooses a wallpaper; until then it follows the time of day
 }
 
 function loadSettings() {
   try {
     const saved = { ...defaultSettings, ...JSON.parse(localStorage.getItem(SETTINGS_KEY)) }
     if (saved.wallpaper === 'live') saved.wallpaper = defaultSettings.wallpaper
+    if (!saved.wpPicked) saved.wallpaper = 'auto' // nobody picked one yet: follow the clock
     return saved
   } catch {
     return defaultSettings
@@ -57,17 +60,22 @@ function loadSettings() {
 }
 
 let nextId = 1
-const initial = () => ({
+const initial = () => {
+  const settings = loadSettings()
+  // Set the audio state right away, so the boot chime already knows whether sound effects are on.
+  setAudio({ muted: settings.muted, volume: settings.volume / 100, effects: !!settings.uiSounds })
+  return {
   windows: [],
   z: 10,
-  settings: loadSettings(),
+  settings,
   ui: { cc: false, widgets: false, launchpad: false, mission: false, stage: false, spotlight: false, recruiter: false, bsod: false, konami: false, menu: null, ctx: null, quicklook: null },
   toasts: [],
   history: [],
   space: null,
   showHidden: false,
   installed: JSON.parse(localStorage.getItem('tos.installed') || '[]'),
-})
+  }
+}
 
 function cascade(count, [w, h]) {
   const vw = window.innerWidth
@@ -168,7 +176,7 @@ export function SystemProvider({ children }) {
 
   useEffect(() => {
     localStorage.setItem(SETTINGS_KEY, JSON.stringify(state.settings))
-    setAudio({ muted: state.settings.muted, volume: state.settings.volume / 100 })
+    setAudio({ muted: state.settings.muted, volume: state.settings.volume / 100, effects: !!state.settings.uiSounds })
   }, [state.settings])
 
   const api = useMemo(() => {
