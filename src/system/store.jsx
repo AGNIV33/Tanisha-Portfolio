@@ -181,6 +181,7 @@ export function SystemProvider({ children }) {
     const open = (id, props) => {
       const app = APPS[id]
       if (!app) return
+      if (app.link) return void window.open(app.link, '_blank', 'noopener') // YouTube / Spotify shortcuts open the real site
       if (app.special === 'recruiter') return dispatch({ type: 'ui', patch: { recruiter: true } })
       if (app.alias) return dispatch({ type: 'open', app: app.alias.app, props: { ...app.alias.props, ...props } })
       dispatch({ type: 'open', app: id, props })

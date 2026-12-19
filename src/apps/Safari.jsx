@@ -8,7 +8,9 @@ const MAP = `https://www.openstreetmap.org/export/embed.html?bbox=${p.coords.lon
 
 // Bookmarks bar: only sites that really work inside the app.
 const BOOKMARKS = [
-  { name: 'Lofi Radio', url: 'https://www.youtube.com/watch?v=jfKfPfyJRdk', color: '#ff0000', icon: '▶' },
+  // Lofi Girl live streams (checked Dec 2026: live + embedding allowed). Live IDs can change; the player shows an "Open on YouTube" fallback if one stops working.
+  { name: 'Lofi Radio', url: 'https://www.youtube.com/watch?v=rFZHOHl-L8A', color: '#ff0000', icon: '▶' },
+  { name: 'Xmas Lofi', url: 'https://www.youtube.com/watch?v=4t4AQ15yj1M', color: '#c0392b', icon: '❄' },
   { name: 'Top Hits', url: 'https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M', color: '#1db954', icon: '♫' },
   { name: 'Wikipedia', url: 'https://en.m.wikipedia.org/wiki/Main_Page', color: '#333', icon: 'W' },
   { name: 'Map', url: MAP, color: '#7ebc6f', icon: '⌖' },
@@ -16,6 +18,8 @@ const BOOKMARKS = [
 
 const FAVORITES = [
   ...BOOKMARKS,
+  { name: 'YouTube', url: 'https://www.youtube.com', color: '#ff0000', icon: '▶', external: true },
+  { name: 'Spotify', url: 'https://open.spotify.com', color: '#1db954', icon: '♫', external: true },
   { name: 'Example', url: 'https://example.com', color: '#5856d6' },
   ...p.projects.filter((x) => x.url).map((x) => ({ name: x.name, url: x.url, color: x.color[0] })),
   ...p.socials.map((s) => ({ name: s.label, url: s.url, color: '#0a66c2', external: true })),
@@ -266,13 +270,27 @@ function Page({ r, url }) {
 
 function YouTube({ r, url, mkey, winId, tabId }) {
   const ref = useRef()
+  const [err, setErr] = useState(null)
   useEffect(() => watchYouTube(mkey, ref.current, {
     source: 'youtube', title: 'YouTube', artist: 'YouTube', url, winId, tabId,
     thumb: r.id ? `https://i.ytimg.com/vi/${r.id}/mqdefault.jpg` : '',
-  }), [mkey, r.id, url, winId, tabId])
+  }, (code) => setErr(code ?? 'x')), [mkey, r.id, url, winId, tabId])
+  const watch = url.replace(/^https?:\/\/(www\.)?youtube-nocookie\.com/, 'https://www.youtube.com')
   return (
     <div className="sf-media sf-yt">
       <iframe ref={ref} src={r.src} title="YouTube" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
+      {err !== null ? (
+        <div className="sf-card-wrap">
+          <div className="sf-card glass">
+            <div className="sf-yt-badge">▶</div>
+            <h3>This video can't play here</h3>
+            <p>{err === 101 || err === 150 || err === 153 ? 'The owner of this video doesn\'t allow it to play on other websites.' : 'It may be private, removed, or a live stream that has ended.'} It still opens fine on YouTube.</p>
+            <a className="btn primary" href={watch} target="_blank" rel="noreferrer">Open on YouTube <ExternalLink size={12} /></a>
+          </div>
+        </div>
+      ) : (
+        <a className="sf-chip" href={watch} target="_blank" rel="noreferrer">Not playing? Open on YouTube ↗</a>
+      )}
     </div>
   )
 }

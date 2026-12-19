@@ -263,7 +263,7 @@ export default function SettingsApp({ win, sys }) {
         {tab === 'about' && (
           <div className="s-about">
             <div className="s-about-hero">
-              <div className="s-about-logo">T</div>
+              <div className="s-about-logo">{profile.avatar ? <img src={profile.avatar} alt={profile.name} style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 'inherit', display: 'block' }} /> : profile.firstName[0]}</div>
               <h3>{profile.name}</h3>
               <p className="s-muted">{profile.role}</p>
             </div>

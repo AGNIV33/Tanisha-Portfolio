@@ -12,7 +12,7 @@ import { Clock, useVoice } from './MenuBar'
 import { APPS, getComponent } from '../apps/registry'
 import { shareLink, useSystem } from '../system/store'
 
-const HOME = ['about', 'projects', 'timeline', 'certificates', 'photos', 'music', 'notes', 'calendar', 'store', 'guestbook', 'resume', 'paint', 'camera', 'cards', 'snakes', 'activity', 'terminal', 'trash', 'finder']
+const HOME = ['about', 'projects', 'timeline', 'certificates', 'photos', 'music', 'youtube', 'spotify', 'notes', 'calendar', 'store', 'guestbook', 'resume', 'paint', 'camera', 'cards', 'snakes', 'activity', 'terminal', 'trash', 'finder']
 const DOCK = ['assistant', 'safari', 'mail', 'settings']
 const ROW_H = 98 // height of one icon row (icon + label + gap)
 const HERO_H = 126

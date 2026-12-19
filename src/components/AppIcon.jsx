@@ -215,6 +215,31 @@ const ICONS = {
       <rect x="30" y="18" width="22" height="8" rx="2" fill="#ff3b30" /><text x="41" y="24.5" fontSize="6.5" fill="#fff" textAnchor="middle" fontWeight="700" fontFamily="Inter, sans-serif">PDF</text>
     </>
   ),
+  youtube: (
+    <>
+      <defs>
+        <linearGradient id="ytBg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#ffffff" /><stop offset="1" stopColor="#ececf0" /></linearGradient>
+        <linearGradient id="ytR" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#ff4b3e" /><stop offset="1" stopColor="#e00000" /></linearGradient>
+      </defs>
+      <rect width="100" height="100" fill="url(#ytBg)" />
+      <rect x="16" y="28" width="68" height="46" rx="14" fill="url(#ytR)" />
+      <path d="M43 40 L61 51 L43 62Z" fill="#fff" />
+    </>
+  ),
+  spotify: (
+    <>
+      <defs>
+        <linearGradient id="spBg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#2a2a2a" /><stop offset="1" stopColor="#0d0d0d" /></linearGradient>
+      </defs>
+      <rect width="100" height="100" fill="url(#spBg)" />
+      <circle cx="50" cy="50" r="31" fill="#1ed760" />
+      <g fill="none" stroke="#0d0d0d" strokeLinecap="round">
+        <path d="M33 41 C45 37 58 38 69 44" strokeWidth="5.5" />
+        <path d="M35 51 C45 48 56 49 65 54" strokeWidth="4.6" />
+        <path d="M37 60 C45 58 53 59 61 63" strokeWidth="3.8" />
+      </g>
+    </>
+  ),
 }
 
 // Icons supplied as images.

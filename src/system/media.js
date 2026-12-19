@@ -62,8 +62,10 @@ const ytPost = (iframe, msg) => {
 }
 const ytReady = new Set()
 
-export function watchYouTube(key, iframe, info) {
+const ytErr = new Map() // key -> callback(code)
+export function watchYouTube(key, iframe, info, onError) {
   ytFrames.set(key, iframe)
+  if (onError) ytErr.set(key, onError)
   media.register(key, {
     play: () => ytPost(iframe, { event: 'command', func: 'playVideo', args: '' }),
     pause: () => ytPost(iframe, { event: 'command', func: 'pauseVideo', args: '' }),
@@ -75,7 +77,7 @@ export function watchYouTube(key, iframe, info) {
     const iv = setInterval(() => { if (ytReady.has(key) || ++n > 8 || !ytFrames.has(key)) return clearInterval(iv); ping() }, 600)
   }
   iframe.addEventListener('load', onLoad)
-  return () => { iframe.removeEventListener('load', onLoad); ytReady.delete(key); media.unregister(key) }
+  return () => { iframe.removeEventListener('load', onLoad); ytReady.delete(key); ytErr.delete(key); media.unregister(key) }
 }
 
 if (typeof window !== 'undefined') {
@@ -87,6 +89,7 @@ if (typeof window !== 'undefined') {
     try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data } catch { return }
     if (!d || typeof d !== 'object') return
     ytReady.add(key)
+    if (d.event === 'onError') { media.update(key, { playing: false }); ytErr.get(key)?.(d.info); return }
     const info = d.info && typeof d.info === 'object' ? d.info : {}
     const state = d.event === 'onStateChange' ? d.info : info.playerState
     const patch = {}

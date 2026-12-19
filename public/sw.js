@@ -1,5 +1,5 @@
 // Simple offline support: cache the app shell, then serve cache-first for same-origin GETs.
-const CACHE = 'tanisha-os-v1'
+const CACHE = 'tanisha-os-v2' // bump this to force every visitor onto the newest build
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['/', '/index.html', '/icon.svg', '/manifest.webmanifest'])))
   self.skipWaiting()
@@ -16,10 +16,17 @@ self.addEventListener('fetch', (e) => {
     e.respondWith(fetch(req).then((res) => { caches.open(CACHE).then((c) => c.put('/', res.clone())); return res }).catch(() => caches.match('/')))
     return
   }
-  e.respondWith(
-    caches.match(req).then((hit) => hit || fetch(req).then((res) => {
+  // Hashed build files never change, so cache-first is safe for them.
+  if (url.pathname.startsWith('/assets/')) {
+    e.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((res) => {
       if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)) }
       return res
-    }))
-  )
+    })))
+    return
+  }
+  // Everything else: network first (so updates show up right away), cache only when offline.
+  e.respondWith(fetch(req).then((res) => {
+    if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)) }
+    return res
+  }).catch(() => caches.match(req)))
 })

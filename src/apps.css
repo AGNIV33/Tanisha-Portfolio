@@ -603,3 +603,6 @@
 .sf-card small { display: flex; align-items: center; gap: 4px; font-size: 10.5px; color: var(--muted); opacity: .8; }
 .sf-paste { display: flex; align-items: center; gap: 10px; margin-top: 26px; padding: 8px 8px 8px 14px; border-radius: 14px; background: var(--input); color: var(--muted); }
 .sf-paste input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: var(--text); }
+.sf-yt { position: relative; }
+.sf-yt .sf-chip { bottom: auto; top: 10px; }
+.sf-yt-badge { width: 52px; height: 36px; border-radius: 11px; display: grid; place-items: center; color: #fff; font-size: 16px; background: linear-gradient(#ff4b3e, #e00000); box-shadow: 0 6px 18px rgba(224,0,0,.35); }

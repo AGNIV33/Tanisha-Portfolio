@@ -30,6 +30,7 @@ export default function Dock() {
   // Launching an app that isn't running makes its icon bounce, like macOS.
   const launch = (e, id) => {
     if (moved.current) return
+    if (APPS[id]?.link) return open(id) // open links right away so the browser doesn't block the new tab
     if (dockBounce && !running.has(id) && id !== 'trash') {
       const ic = e.currentTarget.querySelector('.dock-ic')
       ic.classList.remove('bouncing')
