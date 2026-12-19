@@ -28,27 +28,44 @@ const FAVORITES = [
 // The YouTube and Spotify home pages can't be shown inside another site, so Safari draws its own
 // home page for each, and every video / playlist on it plays right here in the embedded player.
 const YT_VIDEOS = [
-  { id: 'rFZHOHl-L8A', title: 'Lofi radio, chill beats', ch: 'Lofi Girl', live: true },
-  { id: '4t4AQ15yj1M', title: 'Christmas lofi radio ❄', ch: 'Lofi Girl', live: true },
-  { id: 'kJQP7kiw5Fk', title: 'Despacito', ch: 'Luis Fonsi ft. Daddy Yankee' },
-  { id: 'JGwWNGJdvx8', title: 'Shape of You', ch: 'Ed Sheeran' },
-  { id: '9bZkp7q19f0', title: 'Gangnam Style', ch: 'PSY' },
-  { id: 'dQw4w9WgXcQ', title: 'Never Gonna Give You Up', ch: 'Rick Astley' },
-  { id: 'fJ9rUzIMcZQ', title: 'Bohemian Rhapsody', ch: 'Queen' },
-  { id: 'hT_nvWreIhg', title: 'Counting Stars', ch: 'OneRepublic' },
-  { id: 'RgKAFK5djSk', title: 'See You Again', ch: 'Wiz Khalifa ft. Charlie Puth' },
-  { id: 'OPf0YbXqDm0', title: 'Uptown Funk', ch: 'Mark Ronson ft. Bruno Mars' },
-  { id: 'CevxZvSJLk8', title: 'Roar', ch: 'Katy Perry' },
+  // every one checked Dec 2026: plays and allows embedding
+  { id: 'rFZHOHl-L8A', title: 'lofi hip hop radio 📚 beats to relax/study to', ch: 'Lofi Girl', cat: 'Lofi', live: true },
+  { id: '4t4AQ15yj1M', title: 'christmas lofi radio 🎄 cozy ambience to relax to', ch: 'Lofi Girl', cat: 'Lofi', live: true },
+  { id: 'CwPCy1GLS38', title: 'sad lofi radio ☔ beats for rainy days', ch: 'Lofi Girl', cat: 'Lofi', live: true },
+  { id: 'VAlMDl00mYY', title: 'sleep lofi radio 🌌 relaxing music to sleep/dream to', ch: 'Lofi Girl', cat: 'Lofi', live: true },
+  { id: '3PFJ9SETS4M', title: 'lofi house radio 🌅 lounge music to vibe/chill to', ch: 'Lofi Girl', cat: 'Lofi', live: true },
+  { id: '1Tl2FtV06qo', title: 'asian lofi radio ⛩️ beats to relax/study to', ch: 'Lofi Girl', cat: 'Lofi', live: true },
+  { id: '0muHFBSiybw', title: 'summer lofi radio ☀️ music to put you in a better mood', ch: 'Lofi Girl', cat: 'Lofi', live: true },
+  { id: 'GSfT7H87zq4', title: 'synth ambient radio 🌌 deep space music to sleep to', ch: 'Lofi Girl', cat: 'Lofi', live: true },
+  { id: 'BddP6PYo2gs', title: 'Kesariya - Brahmāstra', ch: 'Sony Music India', cat: 'Bollywood' },
+  { id: 'gvyUuxdRdR4', title: 'Raataan Lambiyan - Shershaah', ch: 'Sony Music India', cat: 'Bollywood' },
+  { id: 'ElZfdU54Cp8', title: 'Apna Bana Le - Bhediya', ch: 'Zee Music Company', cat: 'Bollywood' },
+  { id: 'Umqb9KENgmk', title: 'Tum Hi Ho - Aashiqui 2', ch: 'T-Series', cat: 'Bollywood' },
+  { id: 'sK7riqg2mr4', title: 'Agar Tum Saath Ho - Tamasha', ch: 'T-Series', cat: 'Bollywood' },
+  { id: '8of5w7RgcTc', title: 'Pal Pal', ch: 'Afusic', cat: 'Bollywood' },
+  { id: 'JGwWNGJdvx8', title: 'Ed Sheeran - Shape of You', ch: 'Ed Sheeran', cat: 'Global' },
+  { id: 'lp-EO5I60KA', title: 'Ed Sheeran - Thinking Out Loud', ch: 'Ed Sheeran', cat: 'Global' },
+  { id: 'kJQP7kiw5Fk', title: 'Luis Fonsi - Despacito ft. Daddy Yankee', ch: 'Luis Fonsi', cat: 'Global' },
+  { id: 'OPf0YbXqDm0', title: 'Mark Ronson - Uptown Funk ft. Bruno Mars', ch: 'Mark Ronson', cat: 'Global' },
+  { id: 'hT_nvWreIhg', title: 'OneRepublic - Counting Stars', ch: 'OneRepublic', cat: 'Global' },
+  { id: 'RgKAFK5djSk', title: 'Wiz Khalifa - See You Again ft. Charlie Puth', ch: 'Wiz Khalifa', cat: 'Global' },
+  { id: 'YQHsXMglC9A', title: 'Adele - Hello', ch: 'Adele', cat: 'Global' },
+  { id: '09R8_2nJtjg', title: 'Maroon 5 - Sugar', ch: 'Maroon 5', cat: 'Global' },
+  { id: '60ItHLz5WEA', title: 'Alan Walker - Faded', ch: 'Alan Walker', cat: 'Global' },
+  { id: 'fJ9rUzIMcZQ', title: 'Queen - Bohemian Rhapsody', ch: 'Queen', cat: 'Global' },
+  { id: 'vGJTaP6anOU', title: "Elvis Presley - Can't Help Falling In Love", ch: 'Elvis Presley', cat: 'Global' },
 ]
 const SP_LISTS = [
-  { id: '37i9dQZF1DXcBWIGoYBM5M', name: "Today's Top Hits", color: '#1db954' },
-  { id: '37i9dQZF1DWWQRwui0ExPn', name: 'lofi beats', color: '#8c67ab' },
-  { id: '37i9dQZF1DX4sWSpwq3LiO', name: 'Peaceful Piano', color: '#4a7c9b' },
-  { id: '37i9dQZF1DX0XUfTFmNBRM', name: 'Hot Hits Hindi', color: '#e8115b' },
-  { id: '37i9dQZF1DX0XUsuxWHRQd', name: 'RapCaviar', color: '#e13300' },
-  { id: '37i9dQZF1DWXRqgorJj26U', name: 'Rock Classics', color: '#b49bc8' },
-  { id: '37i9dQZF1DX4WYpdgoIcn6', name: 'Chill Hits', color: '#27856a' },
-  { id: '37i9dQZF1DX4SBhb3fqCJd', name: 'Are & Be', color: '#8d67ab' },
+  { id: '37i9dQZF1DXcBWIGoYBM5M', name: 'Today’s Top Hits', color: '#1db954', img: 'https://i.scdn.co/image/ab67706f00000002cfa356453951f3504f0e4f41' },
+  { id: '37i9dQZF1DX0XUfTFmNBRM', name: 'Hot Hits Hindi', color: '#e8115b', img: 'https://i.scdn.co/image/ab67706f0000000258cd57f05820580b88ad0c3f' },
+  { id: '37i9dQZEVXbLZ52XmnySJg', name: 'Top 50 - India', color: '#2d46b9', img: 'https://charts-images.scdn.co/assets/locale_en/regional/daily/region_in_default.jpg' },
+  { id: '37i9dQZEVXbMDoHDwVN2tF', name: 'Top 50 - Global', color: '#509bf5', img: 'https://charts-images.scdn.co/assets/locale_en/regional/daily/region_global_default.jpg' },
+  { id: '37i9dQZF1DXdpQPPZq3F7n', name: 'Bollywood Mush', color: '#af2896', img: 'https://i.scdn.co/image/ab67706f00000002164c38af269ce895fc154a45' },
+  { id: '37i9dQZF1DWWQRwui0ExPn', name: 'lofi beats', color: '#8c67ab', img: 'https://i.scdn.co/image/ab67706f00000002266beb50b0032b0f140a749e' },
+  { id: '37i9dQZF1DX4WYpdgoIcn6', name: 'Chill Hits', color: '#27856a', img: 'https://i.scdn.co/image/ab67706f000000020408713c731caaf1f800615a' },
+  { id: '37i9dQZF1DX4sWSpwq3LiO', name: 'Peaceful Piano', color: '#4a7c9b', img: 'https://i.scdn.co/image/ab67706f0000000270e1fb7db7b45809d6a80377' },
+  { id: '37i9dQZF1DWXRqgorJj26U', name: 'Rock Classics', color: '#b49bc8', img: 'https://i.scdn.co/image/ab67706f00000002694bf33281695f3b7542a09a' },
+  { id: '37i9dQZF1DX0XUsuxWHRQd', name: 'RapCaviar', color: '#e13300', img: 'https://i.scdn.co/image/ab67706f0000000286f86265bd52c98d3a266724' },
 ]
 
 // Big sites that refuse to be shown inside another website. We show a clean card instead of a blank page.
@@ -260,7 +277,9 @@ function StartPage({ go }) {
 function YtHome({ q, go }) {
   const [txt, setTxt] = useState(q)
   const f = txt.trim().toLowerCase()
-  const list = f ? YT_VIDEOS.filter((v) => (v.title + ' ' + v.ch).toLowerCase().includes(f)) : YT_VIDEOS
+  const [cat, setCat] = useState('All')
+  const cats = ['All', ...new Set(YT_VIDEOS.map((v) => v.cat))]
+  const list = YT_VIDEOS.filter((v) => (cat === 'All' || v.cat === cat) && (!f || (v.title + ' ' + v.ch).toLowerCase().includes(f)))
   const submit = (e) => {
     e.preventDefault()
     const t = txt.trim()
@@ -273,6 +292,9 @@ function YtHome({ q, go }) {
         <input value={txt} onChange={(e) => setTxt(e.target.value)} placeholder="Search, or paste a YouTube link" />
         <button className="yt-go" aria-label="Search"><Search size={16} /></button>
       </form>
+      <div className="yt-chips">
+        {cats.map((c) => <button key={c} type="button" className={c === cat ? 'on' : ''} onClick={() => setCat(c)}>{c === 'Lofi' ? 'Lofi Live' : c}</button>)}
+      </div>
       <div className="yt-grid">
         {list.map((v) => (
           <button key={v.id} className="yt-card" onClick={() => go(`https://www.youtube.com/watch?v=${v.id}`)}>
@@ -315,7 +337,7 @@ function SpHome({ go }) {
         {SP_LISTS.map((l) => (
           <button key={l.id} className="sp-card" onClick={() => go(`https://open.spotify.com/playlist/${l.id}`)}>
             <span className="sp-cover" style={{ background: l.color }}>
-              {thumbs[l.id] ? <img src={thumbs[l.id]} alt="" /> : <Music2 size={28} />}
+              {thumbs[l.id] || l.img ? <img src={thumbs[l.id] || l.img} alt="" /> : <Music2 size={28} />}
             </span>
             <b>{l.name}</b>
             <small>Playlist · Spotify</small>
