@@ -332,6 +332,10 @@ input, textarea, .md, pre, p { user-select: text; }
 .rec-item > span { color: #6e6e73; font-size: 13px; } .rec-item p { grid-column: 1 / -1; color: #3a3a3c; }
 .rec-two { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
 .rec-two ul { padding-left: 18px; }
+.rec-hire { max-width: 820px; margin: 24px auto 0; display: flex; gap: 20px; justify-content: space-between; flex-wrap: wrap; padding: 18px 22px; border-radius: 14px; background: linear-gradient(135deg, rgba(0,122,255,.1), rgba(175,82,222,.1)); border: 1px solid rgba(0,122,255,.18); line-height: 1.5; font-size: 14px; }
+.rec-hire ul { margin: 6px 0 0 18px; }
+.rec-hire-cta { display: flex; flex-direction: column; gap: 10px; justify-content: center; max-width: 260px; color: #1e7f3c; font-weight: 500; }
+@media (max-width: 767px) { .rec-hire { margin: 12px; padding: 14px; } .rec-hire-cta { max-width: none; } }
 @media print {
   .no-print, .brightness, .nightshift, .toasts { display: none !important; }
   html, body, #root, .os { overflow: visible !important; position: static !important; height: auto !important; }

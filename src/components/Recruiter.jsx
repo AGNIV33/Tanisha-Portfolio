@@ -1,5 +1,9 @@
 import { X, Printer, Mail, Download, MapPin, ExternalLink } from 'lucide-react'
 import { profile as p } from '../data/profile'
+import { hireHighlights } from '../system/brain'
+
+// Cloudinary files download instead of opening when fl_attachment is added to the URL.
+const pdfHref = (u) => (u && u.includes('res.cloudinary.com') && u.includes('/upload/') && !u.includes('fl_attachment') ? u.replace('/upload/', '/upload/fl_attachment/') : u)
 
 // A clean, distraction-free resume for busy recruiters. Also prints nicely to PDF.
 export default function Recruiter({ onClose }) {
@@ -8,12 +12,24 @@ export default function Recruiter({ onClose }) {
       <div className="rec-toolbar no-print">
         <span>Recruiter Mode · the quick version</span>
         <div>
-          {p.resumePdf && <a className="btn" href={p.resumePdf} download><Download size={14} /> Resume PDF</a>}
-          <button className="btn" onClick={() => window.print()}><Printer size={14} /> Print / Save PDF</button>
-          <a className="btn primary" href={`mailto:${p.email}?subject=Opportunity for ${p.firstName}`}><Mail size={14} /> Contact</a>
+          {p.resumePdf
+            ? <a className="btn primary" href={pdfHref(p.resumePdf)} download target="_blank" rel="noreferrer"><Download size={14} /> Download resume (PDF)</a>
+            : <button className="btn primary" onClick={() => window.print()}><Download size={14} /> Save as PDF</button>}
+          {p.resumePdf && <button className="btn" onClick={() => window.print()}><Printer size={14} /> Print</button>}
+          <a className="btn" href={`mailto:${p.email}?subject=Opportunity for ${p.firstName}`}><Mail size={14} /> Contact</a>
           <button className="btn ghost" onClick={onClose} aria-label="Close recruiter mode"><X size={16} /> Back to desktop</button>
         </div>
       </div>
+      <aside className="rec-hire no-print">
+        <div>
+          <b>Why hire {p.firstName}?</b>
+          <ul>{hireHighlights().map((x) => <li key={x}>{x}</li>)}</ul>
+        </div>
+        <div className="rec-hire-cta">
+          <span>✅ Open to: {p.openTo}</span>
+          <a className="btn primary" href={`mailto:${p.email}?subject=Opportunity for ${p.firstName}`}><Mail size={14} /> Hire me: get in touch</a>
+        </div>
+      </aside>
       <article className="rec-page">
         <header>
           {p.avatar && <img className="rec-photo" src={p.avatar} alt={p.name} />}
