@@ -70,7 +70,7 @@ export default function Launchpad() {
         <Search size={14} />
         <input autoFocus placeholder="Search" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && apps[0]) { close(); open(apps[0].id) } }} />
       </label>
-      <div className="lp-grid" onPointerDown={(e) => e.target === e.currentTarget && close()}>
+      <div className="lp-grid" onPointerDown={(e) => e.target === e.currentTarget && e.nativeEvent.offsetX < e.currentTarget.clientWidth && close()}>
         {apps.map((a, i) => (
           <button key={a.id} className="lp-app" style={{ '--i': i }} onPointerDown={(e) => dragToDock(e, a.id)} onContextMenu={(e) => menu(e, a.id)} onClick={() => { if (moved.current) return; close(); open(a.id) }}>
             <AppIcon id={a.id} size={84} />
